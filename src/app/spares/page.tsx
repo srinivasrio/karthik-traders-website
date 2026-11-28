@@ -25,6 +25,20 @@ export default async function SparesPage() {
             <Suspense fallback={<SimpleLoadingScreen />}>
                 <SparesClient initialProducts={products} />
             </Suspense>
+            <section className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+                <div className="rounded-3xl border border-[#E3E8F0] bg-white p-6 sm:p-8">
+                    <h2 className="text-lg sm:text-xl font-extrabold text-[#0B1A33] font-poppins mb-3">
+                        About aerator spare parts
+                    </h2>
+                    <p className="text-sm sm:text-base text-[#5B6880] leading-relaxed max-w-3xl">
+                        Keep aerators running through the crop cycle with genuine spare parts — motor covers,
+                        HDPE floats, fan mouldings, frames, rods and kit boxes for Aqualion and Sea Boss paddle
+                        wheel aerators. Replacing worn parts restores aeration and protects the motor and
+                        gearbox. Spares are stocked in Nellore and dispatched across Andhra Pradesh, Telangana,
+                        Tamil Nadu and Odisha, with GST invoice and warranty where applicable.
+                    </p>
+                </div>
+            </section>
         </>
     );
 }

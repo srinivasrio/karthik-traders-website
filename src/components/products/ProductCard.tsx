@@ -162,13 +162,23 @@ export default function ProductCard({
   if (mainImg.startsWith('assets/')) mainImg = '/' + mainImg;
   if (mainImg.startsWith('uploads/')) mainImg = '/' + mainImg;
 
-  // URL determination
+  // URL determination. Match the granular categories, not just 'spares'/'long-arm'
+  // slugs — otherwise long-arm and spares products fell through to /products/<slug>,
+  // orphaning the /long-arm and /spares detail routes and giving wrong canonicals.
   let href = `/products/${product.slug}`;
   if (cat === 'aerators' || cat === 'aerator-set' || cat === 'aerator-sets') {
     href = `/aerator-sets/${product.slug}`;
-  } else if (cat === 'spares') {
+  } else if (
+    cat === 'spares' ||
+    cat === 'motor-cover' ||
+    cat === 'float' ||
+    cat === 'fan' ||
+    cat === 'frame' ||
+    cat === 'rod' ||
+    cat === 'kit-box'
+  ) {
     href = `/spares/${product.slug}`;
-  } else if (cat === 'long-arm') {
+  } else if (cat === 'long-arm' || cat === 'long-arm-gearbox' || cat === 'long-arm-spare') {
     href = `/long-arm/${product.slug}`;
   }
 

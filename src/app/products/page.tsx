@@ -29,6 +29,21 @@ export default async function ProductsPage() {
             <Suspense fallback={<SimpleLoadingScreen />}>
                 <ProductsClient initialProducts={products} />
             </Suspense>
+            <section className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+                <div className="rounded-3xl border border-[#E3E8F0] bg-white p-6 sm:p-8">
+                    <h2 className="text-lg sm:text-xl font-extrabold text-[#0B1A33] font-poppins mb-3">
+                        About aerator motors &amp; gearboxes
+                    </h2>
+                    <p className="text-sm sm:text-base text-[#5B6880] leading-relaxed max-w-3xl">
+                        Aerator motors and gearboxes are the drive units behind paddle wheel aerators on
+                        shrimp and fish farms. Karthik Traders stocks Aqualion (premium) and Sea Boss (value)
+                        motors in copper-wound, IP55-rated builds, paired with worm (A2) and bevel (A3)
+                        gearboxes. Choose by horsepower (HP) and gearbox ratio to match your pond size and
+                        paddle count. Every unit is sold with a GST invoice and warranty, stocked in Nellore
+                        and delivered across Andhra Pradesh, Telangana, Tamil Nadu and Odisha.
+                    </p>
+                </div>
+            </section>
         </>
     );
 }

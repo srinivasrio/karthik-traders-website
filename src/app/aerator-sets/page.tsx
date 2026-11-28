@@ -26,6 +26,21 @@ export default async function AeratorSetsPage() {
             <Suspense fallback={<SimpleLoadingScreen />}>
                 <AeratorSetsClient initialProducts={products} />
             </Suspense>
+            <section className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+                <div className="rounded-3xl border border-[#E3E8F0] bg-white p-6 sm:p-8">
+                    <h2 className="text-lg sm:text-xl font-extrabold text-[#0B1A33] font-poppins mb-3">
+                        About paddle wheel aerator sets
+                    </h2>
+                    <p className="text-sm sm:text-base text-[#5B6880] leading-relaxed max-w-3xl">
+                        A paddle wheel aerator set arrives complete — motor, gearbox, floats, frame and paddle
+                        wheels assembled and ready for the pond. Karthik Traders supplies Aqualion premium and
+                        Sea Boss value sets, commonly in 2 HP four-paddle configurations, with SS 202 or SS 304
+                        frames chosen for corrosion resistance in brackish water. Sets ship with a GST invoice
+                        and warranty from our Nellore stock, with delivery across coastal Andhra Pradesh,
+                        Telangana, Tamil Nadu and Odisha.
+                    </p>
+                </div>
+            </section>
         </>
     );
 }

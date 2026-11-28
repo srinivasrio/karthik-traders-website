@@ -7,5 +7,11 @@ export const metadata: Metadata = {
 };
 
 export default function RouteLayout({ children }: { children: React.ReactNode }) {
-  return children;
+  return (
+    <>
+      {/* Server-rendered H1 so it is in the initial HTML for crawlers (the page body is client-rendered). */}
+      <h1 className="sr-only">Bulk &amp; Wholesale Aquaculture Orders</h1>
+      {children}
+    </>
+  );
 }

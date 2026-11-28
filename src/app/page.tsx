@@ -41,6 +41,24 @@ export default function Home() {
 
       {/* 08. Bulk Orders & Dealer Inquiry Form */}
       <LazyMount><BulkEnquirySection /></LazyMount>
+
+      {/* 09. About / intro prose — crawlable, citable summary of who/what/where */}
+      <section className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+        <div className="rounded-3xl border border-[#E3E8F0] bg-white p-6 sm:p-8">
+          <h2 className="text-lg sm:text-xl font-extrabold text-[#0B1A33] font-poppins mb-3">
+            About Karthik Traders
+          </h2>
+          <p className="text-sm sm:text-base text-[#5B6880] leading-relaxed max-w-3xl">
+            Karthik Traders is an aquaculture equipment dealer based in Nellore, Andhra Pradesh,
+            supplying paddle wheel aerators, aerator motors, gearboxes and spare parts to shrimp and
+            fish farmers across coastal South India since 2018. We stock two brands — Aqualion for
+            premium builds and Sea Boss for value — in copper-wound, IP55-rated motors, worm (A2) and
+            bevel (A3) gearboxes, and complete aerator sets with SS 202 or SS 304 frames. Every order
+            ships with a GST invoice and warranty, with delivery across Andhra Pradesh, Telangana,
+            Tamil Nadu and Odisha.
+          </p>
+        </div>
+      </section>
     </div>
   );
 }

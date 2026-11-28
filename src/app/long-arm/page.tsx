@@ -25,6 +25,20 @@ export default async function LongArmPage() {
             <Suspense fallback={<SimpleLoadingScreen />}>
                 <LongArmClient initialProducts={products} />
             </Suspense>
+            <section className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+                <div className="rounded-3xl border border-[#E3E8F0] bg-white p-6 sm:p-8">
+                    <h2 className="text-lg sm:text-xl font-extrabold text-[#0B1A33] font-poppins mb-3">
+                        About long arm aerators
+                    </h2>
+                    <p className="text-sm sm:text-base text-[#5B6880] leading-relaxed max-w-3xl">
+                        Long arm aerators extend the paddle wheel reach for deeper ponds and channels, driving
+                        circulation where a standard set cannot. Karthik Traders stocks long-arm gearboxes and
+                        their replacement parts — fans, floats, bushes and stands — for Aqualion and Sea Boss
+                        units. Genuine components are held in Nellore and delivered across Andhra Pradesh,
+                        Telangana, Tamil Nadu and Odisha, with GST invoice and warranty.
+                    </p>
+                </div>
+            </section>
         </>
     );
 }
