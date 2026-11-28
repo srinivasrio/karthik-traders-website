@@ -17,19 +17,10 @@ const CRITICAL_ICONS = [
   '/images/logos/seaboss-logo.png',
 ];
 
-// Top catalog product card images to warm cache in idle time without blocking UI
-const CATALOG_CARD_IMAGES = [
-  '/images/products/Aerator sets/Aqualion/AQUA LION 2HP 4 Paddle Wheel Aerator Set.png',
-  '/images/products/Aerator sets/Sea boss/Sea Boss Generic.png',
-  '/images/products/Products/Motors/Aqualion/Aqualion Motor .png',
-  '/images/products/Products/Motors/Sea boss/Sea Boss Motor .png',
-  '/images/products/Products/Gear boxes/Worm/Aqualion/Aqualion A2.png',
-  '/images/products/Products/Gear boxes/Bevel/Aqualion/Aqualion A3 .png',
-  '/images/products/seaboss-a3-bevel-gearbox.png',
-  '/images/products/Products/Long arm gearbox/Aqua Torque GBH 200.png',
-  '/images/products/Products/Aerator spares/Motor covers/Handle Motor Cover.png',
-  '/images/products/Products/Aerator spares/Floats/Standard Float 6.2KG /Standard Float 6.2KG .png',
-];
+// ponytail: removed the catalog-card prefetch. It fetched ~1.5MB of RAW product
+// PNGs on every page via new Image(), bypassing next/image (so it warmed the
+// wrong URL — the real pages request /_next/image?... optimized variants) and
+// competed with the hero LCP for bandwidth. Net negative. Nav icons stay.
 
 export default function SmartImagePreloader() {
   useEffect(() => {
@@ -41,14 +32,8 @@ export default function SmartImagePreloader() {
         }
       }
 
-      // 1. Prefetch tiny icons in idle time
+      // Prefetch tiny nav icons in idle time (<50KB total) for instant tap response
       CRITICAL_ICONS.forEach((src) => {
-        const img = new Image();
-        img.src = src;
-      });
-
-      // 2. Prefetch primary card images in idle time
-      CATALOG_CARD_IMAGES.forEach((src) => {
         const img = new Image();
         img.src = src;
       });

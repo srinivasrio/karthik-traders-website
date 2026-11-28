@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import { getProductBySlug } from '@/data/products';
+import JsonLd from '@/components/seo/JsonLd';
+import { productJsonLd } from '@/lib/schema';
 
 export async function generateMetadata({
   params,
@@ -18,6 +20,26 @@ export async function generateMetadata({
   };
 }
 
-export default function AeratorSetSlugLayout({ children }: { children: React.ReactNode }) {
-  return children;
+export default async function AeratorSetSlugLayout({
+  children,
+  params,
+}: {
+  children: React.ReactNode;
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const product = getProductBySlug(slug);
+  return (
+    <>
+      {product && (
+        <JsonLd
+          data={productJsonLd(product, {
+            categoryTitle: 'Aerator Sets',
+            categoryHref: '/aerator-sets',
+          })}
+        />
+      )}
+      {children}
+    </>
+  );
 }

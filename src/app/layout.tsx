@@ -10,6 +10,8 @@ import { CartProvider } from "@/context/CartContext";
 import ScrollToTop from "@/components/ui/ScrollToTop";
 import SmartImagePreloader from "@/components/ui/SmartImagePreloader";
 import ReferralTracker from "@/components/referral/ReferralTracker";
+import JsonLd from "@/components/seo/JsonLd";
+import { businessJsonLd } from "@/lib/schema";
 import { Suspense } from "react";
 
 const inter = Inter({
@@ -85,15 +87,17 @@ export default function RootLayout({
         <link rel="preconnect" href="https://maps.gstatic.com" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="https://maps.google.com" />
         <link rel="dns-prefetch" href="https://maps.gstatic.com" />
-        {/* Smart Prioritized Preloading: Instant Header Logo & Hero Card */}
-        <link rel="preload" as="image" href="/assets/logo-emblem.png" fetchPriority="high" />
-        <link rel="preload" as="image" href="/assets/hero-aerator-card-t.png" fetchPriority="high" />
+        {/* ponytail: dropped the raw-PNG <link preload> of logo-emblem + hero-aerator-card.
+            Neither is the LCP (the hero is <Image priority> on hero-pond-*.jpg, which emits
+            its own correct /_next/image preload). These preloaded unoptimized PNGs that no
+            optimized request ever used — wasted bytes ahead of the real LCP. */}
         <link
           href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap"
           rel="stylesheet"
         />
       </head>
       <body className="antialiased min-h-screen bg-[#FBFBFB] text-[#0B1A33]" style={{ fontFamily: 'Manrope, system-ui, sans-serif' }} suppressHydrationWarning>
+        <JsonLd data={businessJsonLd} />
         <AuthProvider>
           <LoyaltyProvider>
             <CartProvider>
