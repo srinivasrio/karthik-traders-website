@@ -35,18 +35,20 @@ export const metadata: Metadata = {
     address: false,
     telephone: false,
   },
+  // Home canonical. Every other indexable page sets its own canonical, which
+  // overrides this default; noindex pages don't matter.
+  alternates: { canonical: '/' },
+  // No title/description here on purpose: Next falls back og:title -> the page's
+  // own title (with the "%s | Karthik Traders" template) and og:description ->
+  // the page description, so each page gets a unique OG card instead of one
+  // shared homepage card. og:image comes from app/opengraph-image.jpg.
   openGraph: {
-    title: "Karthik Traders | Premium Aquaculture Equipment",
-    description: "Shop paddle wheel aerators, motors, gearboxes, and spares for shrimp & fish farms.",
-    url: "https://karthiktraders.in",
     siteName: "Karthik Traders",
     locale: "en_IN",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Karthik Traders | Premium Aquaculture Equipment",
-    description: "Shop paddle wheel aerators, motors, gearboxes, and spares for shrimp & fish farms.",
   },
   robots: {
     index: true,
@@ -68,8 +70,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
+  // Pinch-zoom left enabled (no maximumScale / userScalable:false) — blocking it
+  // fails accessibility (WCAG 1.4.4).
 };
 
 export default function RootLayout({

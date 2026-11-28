@@ -2,6 +2,18 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
 export function proxy(request: NextRequest) {
+  // Canonical host: 301 www -> bare host so Google doesn't split the site in two.
+  const host = request.headers.get('host') || '';
+  if (host.startsWith('www.')) {
+    const url = request.nextUrl.clone();
+    url.protocol = 'https:';
+    // Use hostname (not host) and clear the port: the host setter keeps an
+    // existing port, which behind a proxy would leak the internal port.
+    url.hostname = host.replace(/^www\./, '').split(':')[0];
+    url.port = '';
+    return NextResponse.redirect(url, 301);
+  }
+
   const isMaintenanceMode =
     process.env.MAINTENANCE_MODE === 'true' ||
     process.env.NEXT_PUBLIC_MAINTENANCE_MODE === 'true';
