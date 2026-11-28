@@ -5,8 +5,9 @@ import { getLiveProductsAction } from '@/lib/products-server';
 import LongArmClient from './LongArmClient';
 import type { Metadata } from 'next';
 
-export const revalidate = 60;
-export const fetchCache = 'auto';
+// Dynamic render so the client grid (useSearchParams) is server-rendered,
+// putting products + links + prices in the initial HTML for non-JS crawlers.
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
     title: 'Long Arm Aerators',
