@@ -1,5 +1,3 @@
-import { Suspense } from 'react';
-import SimpleLoadingScreen from '@/components/ui/SimpleLoadingScreen';
 import { motors, allGearboxes } from '@/data/products';
 import { getLiveProductsAction } from '@/lib/products-server';
 import ProductsClient from './ProductsClient';
@@ -29,9 +27,11 @@ export default async function ProductsPage() {
             {/* Server-rendered H1 so it is present in initial HTML for crawlers */}
             <h1 className="sr-only">Aerator Motors &amp; Gearboxes</h1>
             <JsonLd data={categoryJsonLd(products, { categoryTitle: 'Motors & Gearboxes', categoryHref: '/products' })} />
-            <Suspense fallback={<SimpleLoadingScreen />}>
-                <ProductsClient initialProducts={products} />
-            </Suspense>
+            {/* No Suspense: the page is force-dynamic so the grid is in the SSR HTML.
+                A Suspense boundary here made the client briefly swap in the loading
+                fallback during hydration (useSearchParams suspends), collapsing the
+                layout and causing CLS. */}
+            <ProductsClient initialProducts={products} />
             <section className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 pb-16">
                 <div className="rounded-3xl border border-[#E3E8F0] bg-white p-6 sm:p-8">
                     <h2 className="text-lg sm:text-xl font-extrabold text-[#0B1A33] font-poppins mb-3">

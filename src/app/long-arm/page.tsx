@@ -1,5 +1,3 @@
-import { Suspense } from 'react';
-import SimpleLoadingScreen from '@/components/ui/SimpleLoadingScreen';
 import { longArmProducts } from '@/data/products';
 import { getLiveProductsAction } from '@/lib/products-server';
 import LongArmClient from './LongArmClient';
@@ -25,9 +23,9 @@ export default async function LongArmPage() {
         <>
             <h1 className="sr-only">Long Arm Aerators</h1>
             <JsonLd data={categoryJsonLd(products, { categoryTitle: 'Long Arm', categoryHref: '/long-arm' })} />
-            <Suspense fallback={<SimpleLoadingScreen />}>
-                <LongArmClient initialProducts={products} />
-            </Suspense>
+            {/* No Suspense: force-dynamic SSRs the grid; a boundary here flashed the
+                loading fallback during hydration and caused CLS. */}
+            <LongArmClient initialProducts={products} />
             <section className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 pb-16">
                 <div className="rounded-3xl border border-[#E3E8F0] bg-white p-6 sm:p-8">
                     <h2 className="text-lg sm:text-xl font-extrabold text-[#0B1A33] font-poppins mb-3">

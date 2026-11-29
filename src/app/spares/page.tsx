@@ -1,5 +1,3 @@
-import { Suspense } from 'react';
-import SimpleLoadingScreen from '@/components/ui/SimpleLoadingScreen';
 import { allSpares } from '@/data/products';
 import { getLiveProductsAction } from '@/lib/products-server';
 import SparesClient from './SparesClient';
@@ -25,9 +23,9 @@ export default async function SparesPage() {
         <>
             <h1 className="sr-only">Aerator Spare Parts</h1>
             <JsonLd data={categoryJsonLd(products, { categoryTitle: 'Spares', categoryHref: '/spares' })} />
-            <Suspense fallback={<SimpleLoadingScreen />}>
-                <SparesClient initialProducts={products} />
-            </Suspense>
+            {/* No Suspense: force-dynamic SSRs the grid; a boundary here flashed the
+                loading fallback during hydration and caused CLS. */}
+            <SparesClient initialProducts={products} />
             <section className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 pb-16">
                 <div className="rounded-3xl border border-[#E3E8F0] bg-white p-6 sm:p-8">
                     <h2 className="text-lg sm:text-xl font-extrabold text-[#0B1A33] font-poppins mb-3">
