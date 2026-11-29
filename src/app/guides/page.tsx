@@ -18,6 +18,13 @@ const guides = [
       'HP per acre and HP per tonne of biomass, a worked example, and where to place aerators for a clean circular current.',
     tag: 'Aerators',
   },
+  {
+    href: '/guides/worm-vs-bevel-gearbox',
+    title: 'Worm vs bevel gearbox — which for your aerator',
+    blurb:
+      'Efficiency, heat, running cost and lifespan compared for continuous pond duty — and when each type is the right buy.',
+    tag: 'Gearboxes',
+  },
 ];
 
 const breadcrumbLd = {

@@ -23,6 +23,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
         '/bulk-orders',
         '/guides',
         '/guides/paddle-wheel-aerator-sizing',
+        '/guides/worm-vs-bevel-gearbox',
         '/privacy-policy',
         '/terms-conditions',
         '/refund-policy',
