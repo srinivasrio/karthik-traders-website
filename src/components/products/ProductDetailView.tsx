@@ -158,6 +158,25 @@ export default function ProductDetailView({
 
   const warrantyText = formatWarranty(rawWarranty);
 
+  // Per-product warranty & return conditions — the owner's real policy by type.
+  const warrantyConditions: string[] = cat.includes('gearbox')
+    ? [
+        'Covered against manufacturing defects only.',
+        'Warranty is void if the gearbox is run without oil, suffers internal water damage, or is damaged by the customer.',
+      ]
+    : cat === 'motor'
+    ? [
+        'Covered against manufacturing defects only.',
+        'Warranty is void if the motor fails due to running on single-phase current, or is damaged by the customer.',
+      ]
+    : cat === 'float'
+    ? [
+        '1 year warranty against defects in any condition, except customer-caused damage.',
+      ]
+    : [
+        'Warranty covers manufacturing defects only; customer-caused damage is not covered.',
+      ];
+
   const waHref = `https://wa.me/918688566023?text=${encodeURIComponent(
     `Hello Karthik Traders, I am interested in: ${product.name} (₹${product.salePrice}). Please share availability and delivery estimate to my location.`
   )}`;
@@ -503,6 +522,26 @@ export default function ProductDetailView({
                 </div>
               </div>
             )}
+
+            {/* Warranty & Return Conditions (owner's real policy by product type) */}
+            <div className="p-4 rounded-2xl bg-[#FBFAF5] border border-[#ECE6D6] text-[#4A3F28]">
+              <div className="flex items-center gap-2 mb-2">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9A7B2E" strokeWidth="2.2" className="shrink-0">
+                  <path d="M10.3 3.3 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.3a2 2 0 0 0-3.4 0Z" />
+                  <path d="M12 9v4M12 17h.01" />
+                </svg>
+                <span className="text-xs sm:text-sm font-extrabold uppercase tracking-wide">Warranty &amp; Returns</span>
+              </div>
+              <ul className="list-disc pl-5 space-y-1 text-xs sm:text-sm leading-relaxed font-medium">
+                {warrantyConditions.map((c, i) => (
+                  <li key={i}>{c}</li>
+                ))}
+                <li>No change-of-mind returns — sales are final once dispatched. If it arrives damaged or defective, report within 3 days for a free replacement.</li>
+              </ul>
+              <Link href="/refund-policy" className="inline-block mt-2 text-xs sm:text-sm font-bold text-[#4338CA] hover:underline">
+                Full warranty &amp; return policy →
+              </Link>
+            </div>
 
             {/* Farm Delivery & Dispatch Policy Estimator */}
             <ProductDeliveryEstimator product={product} />
