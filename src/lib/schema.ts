@@ -174,6 +174,47 @@ export function productJsonLd(
   };
 }
 
+// ── Guide / article: Article + BreadcrumbList ───────────────────────────────
+// publisher/author @ids resolve against the sitewide businessJsonLd rendered
+// in the root layout on every page.
+export function articleJsonLd(opts: {
+  title: string;
+  description: string;
+  href: string; // e.g. /guides/paddle-wheel-aerator-sizing
+  datePublished: string; // yyyy-mm-dd
+  dateModified?: string;
+  image?: string;
+}) {
+  const url = `${SITE_URL}${opts.href}`;
+  const node: Record<string, unknown> = {
+    '@type': 'Article',
+    '@id': `${url}#article`,
+    headline: opts.title,
+    description: opts.description,
+    inLanguage: 'en-IN',
+    author: { '@id': `${SITE_URL}/#organization` },
+    publisher: { '@id': BUSINESS_ID },
+    datePublished: opts.datePublished,
+    dateModified: opts.dateModified || opts.datePublished,
+    mainEntityOfPage: url,
+  };
+  if (opts.image) node.image = [abs(opts.image)];
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      node,
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+          { '@type': 'ListItem', position: 2, name: 'Guides', item: `${SITE_URL}/guides` },
+          { '@type': 'ListItem', position: 3, name: opts.title, item: url },
+        ],
+      },
+    ],
+  };
+}
+
 // ── Category listing: ItemList + BreadcrumbList ─────────────────────────────
 // Server-rendered on the listing pages, which show prices in HTML but carried
 // no structured data. Each item points at its detail page under this base path.

@@ -89,6 +89,7 @@ export default function Footer() {
       title: 'HELP & SUPPORT',
       links: [
         { label: 'Our Brands', href: '/#brands' },
+        { label: 'Buying Guides', href: '/guides' },
         { label: 'Bulk Orders', href: '/#bulk' },
         { label: 'Dealer Enquiry', href: '/contact#enquiry' },
         { label: 'Warranty Policy', href: '/terms-conditions#warranty' },

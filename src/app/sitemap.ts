@@ -21,6 +21,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
         '/spares',
         '/compare',
         '/bulk-orders',
+        '/guides',
+        '/guides/paddle-wheel-aerator-sizing',
         '/privacy-policy',
         '/terms-conditions',
         '/refund-policy',
