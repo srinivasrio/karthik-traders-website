@@ -35,19 +35,21 @@ export const LegalContent = {
                 <li>Customers are responsible for providing accurate delivery details.</li>
             </ul>
 
-            <h3 className="text-lg font-bold text-deep-blue-800">5. Refund and Cancellation</h3>
+            <h3 className="text-lg font-bold text-deep-blue-800">5. Cancellation, Returns &amp; Refunds</h3>
             <ul className="list-disc pl-5 space-y-1">
-                <li><strong>Order Cancellation:</strong> Orders can be cancelled within 24 hours of purchase. After 24 hours, cancellations will not be accepted.</li>
-                <li><strong>Refunds:</strong> Refunds are issued only after receiving the returned product in original, unused condition.</li>
-                <li><strong>Non-Refundable Items:</strong> Customized products or spare parts cannot be refunded once dispatched.</li>
-                <li><strong>Shipping Charges:</strong> Shipping and handling charges are non-refundable.</li>
+                <li><strong>Order Cancellation:</strong> Orders can be cancelled within 24 hours of purchase, provided they have not been dispatched.</li>
+                <li><strong>No Change-of-Mind Returns:</strong> All sales are final once dispatched. We do not accept returns or issue refunds for change-of-mind or incorrectly-ordered items.</li>
+                <li><strong>Defective Goods:</strong> Manufacturing defects or transit damage reported within 3 days of delivery are replaced free of cost after verification.</li>
+                <li><strong>Shipping Charges:</strong> Shipping and handling charges are non-refundable. This does not limit your statutory rights for defective goods under Indian law.</li>
             </ul>
 
             <h3 className="text-lg font-bold text-deep-blue-800">6. Warranty and Repairs</h3>
             <ul className="list-disc pl-5 space-y-1">
-                <li>Karthik Traders provides warranty on products as specified at the time of purchase.</li>
-                <li>Warranty covers manufacturing defects only and does not cover damages due to misuse, improper installation, or external factors.</li>
-                <li>Repairs under warranty will be free of labor charges, but spare parts replacement may incur a cost.</li>
+                <li>Warranty covers manufacturing defects only. Damage caused by the customer is never covered on any product.</li>
+                <li><strong>Gearbox:</strong> warranty is void if run without oil, if it suffers internal water damage, or if damaged by the customer.</li>
+                <li><strong>Motor:</strong> warranty is void if the motor fails due to single-phase current operation, or if damaged by the customer.</li>
+                <li><strong>Float:</strong> 1 year warranty against defects in any condition, except customer-caused damage.</li>
+                <li>Aerator sets and other items carry the specific warranty stated on each product page at the time of purchase.</li>
             </ul>
 
             <h3 className="text-lg font-bold text-deep-blue-800">7. Limitation of Liability</h3>
@@ -153,33 +155,40 @@ export const LegalContent = {
         <div className="space-y-4 text-slate-700">
             <p>
                 At Karthik Traders, we value our customers and strive to provide high-quality aquaculture aerators and spare parts.
-                Please read our refund and cancellation policy carefully before placing your order. By purchasing from us, you agree to these terms.
+                Please read our cancellation, replacement and warranty policy carefully before placing your order. By purchasing from us, you agree to these terms.
             </p>
 
             <h3 className="text-lg font-bold text-deep-blue-800">1. Order Cancellation</h3>
             <ul className="list-disc pl-5 space-y-1">
-                <li>Customers can request cancellation of their order within 24 hours of placing the order.</li>
-                <li>Cancellation requests made after 24 hours will not be accepted, as the product may already be packed or dispatched.</li>
+                <li>Customers can request cancellation within 24 hours of placing the order, provided it has not yet been dispatched.</li>
+                <li>Once the product has been packed or dispatched, cancellation is no longer possible.</li>
                 <li>To request a cancellation, please contact our sales team via WhatsApp, phone, or email with your order number and details.</li>
             </ul>
 
-            <h3 className="text-lg font-bold text-deep-blue-800">2. Refund Policy</h3>
+            <h3 className="text-lg font-bold text-deep-blue-800">2. No Change-of-Mind Returns</h3>
             <ul className="list-disc pl-5 space-y-1">
-                <li>Refunds are processed only after we receive the returned product in its original, unused, and undamaged condition.</li>
+                <li>All sales are final once the product is dispatched. We do not accept returns or issue refunds for change-of-mind, no-longer-needed, or incorrectly-ordered items.</li>
                 <li>Shipping and handling charges are non-refundable.</li>
-                <li>Refund processing may take 5–7 business days from the date the returned product is received and inspected.</li>
-                <li>Customized products or spare parts cannot be refunded once they are dispatched, as these are made specifically for your order.</li>
-                <li>We reserve the right to deny a refund if the product is returned damaged, used, or missing parts.</li>
+                <li>This does not limit your statutory rights under Indian consumer law for genuinely defective goods.</li>
             </ul>
 
-            <h3 className="text-lg font-bold text-deep-blue-800">3. Replacement & Defective Items</h3>
+            <h3 className="text-lg font-bold text-deep-blue-800">3. Damaged or Defective Items</h3>
             <ul className="list-disc pl-5 space-y-1">
-                <li>If a product is received with manufacturing defects or damages, Karthik Traders will replace it free of cost.</li>
-                <li>Customers must report defects within 3 days of receiving the product.</li>
-                <li>The replacement process will be initiated after verification of the defect by our team.</li>
+                <li>If a product arrives with a manufacturing defect or transit damage, report it within 3 days of delivery with clear photos or video.</li>
+                <li>After our team verifies the defect, we replace the item or parts free of cost.</li>
+                <li>Damage caused by the customer is not covered.</li>
             </ul>
 
-            <h3 className="text-lg font-bold text-deep-blue-800">4. No Installation Policy</h3>
+            <h3 className="text-lg font-bold text-deep-blue-800">4. Product Warranty</h3>
+            <ul className="list-disc pl-5 space-y-1">
+                <li><strong>All products:</strong> warranty covers manufacturing defects only; customer-caused damage is never covered.</li>
+                <li><strong>Gearbox:</strong> warranty is void if run without oil, if it suffers internal water damage, or if damaged by the customer.</li>
+                <li><strong>Motor:</strong> warranty is void if the motor fails due to single-phase current operation, or if damaged by the customer.</li>
+                <li><strong>Float:</strong> 1 year warranty against defects in any condition, except customer-caused damage.</li>
+                <li>Aerator sets and other items carry the specific warranty stated on each product page.</li>
+            </ul>
+
+            <h3 className="text-lg font-bold text-deep-blue-800">5. No Installation Policy</h3>
             <ul className="list-disc pl-5 space-y-1">
                 <li>Karthik Traders does not provide installation services for any of our products, including aerators and spare parts.</li>
                 <li>All products are sold as-is, with detailed user manuals and installation instructions provided.</li>
@@ -187,8 +196,8 @@ export const LegalContent = {
                 <li>We are not responsible for any issues arising due to incorrect installation by the customer.</li>
             </ul>
 
-            <h3 className="text-lg font-bold text-deep-blue-800">5. Contact Information</h3>
-            <p>For cancellations, refunds, or product queries, please contact us:</p>
+            <h3 className="text-lg font-bold text-deep-blue-800">6. Contact Information</h3>
+            <p>For cancellations, defect reports, or product queries, please contact us:</p>
             <p>WhatsApp / Phone: 8688566023</p>
             <p>Email: karthiktrader111@gmail.com</p>
         </div>

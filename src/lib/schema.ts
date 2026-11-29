@@ -140,6 +140,13 @@ export function productJsonLd(
       itemCondition: 'https://schema.org/NewCondition',
       availability: availability(product),
       seller: { '@id': BUSINESS_ID },
+      // No change-of-mind returns — sales are final once dispatched. Defective
+      // goods are handled under warranty, which is separate from this policy.
+      hasMerchantReturnPolicy: {
+        '@type': 'MerchantReturnPolicy',
+        applicableCountry: 'IN',
+        returnPolicyCategory: 'https://schema.org/MerchantReturnNotPermitted',
+      },
     },
   };
   if (brandLabel) productNode.brand = { '@type': 'Brand', name: brandLabel };

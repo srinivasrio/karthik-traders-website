@@ -15,29 +15,32 @@ export default function RefundPolicyPage() {
     },
     {
       n: '02',
-      id: 'damages',
-      h: 'Damaged or Defective Items Replacement',
+      id: 'no-returns',
+      h: 'No Change-of-Mind Returns',
       ps: [
-        'If any aerator set, motor, or spare part arrives damaged or with factory defects, report it within 3 days of delivery.',
-        'Please share clear photos or short video clips on WhatsApp (+91 91776 57576). We immediately dispatch a replacement unit or replacement parts at zero cost.',
+        'All sales are final once the product has been dispatched. We do not accept returns or issue refunds for change-of-mind, no-longer-needed, or incorrectly-ordered items.',
+        'Shipping and handling charges are non-refundable. This does not limit your statutory rights under Indian consumer law for genuinely defective goods.',
       ],
     },
     {
       n: '03',
-      id: 'returns',
-      h: 'Return Eligibility & Conditions',
+      id: 'damages',
+      h: 'Damaged or Defective on Arrival',
       ps: [
-        'Returns are accepted only for unused, uninstalled products in original protective packaging with all hardware kits intact.',
-        'Custom-assembled aerator sets and electrical wiring cannot be refunded once delivered and installed.',
+        'If any aerator set, motor, gearbox, or spare part arrives damaged or with a factory defect, report it within 3 days of delivery.',
+        'Share clear photos or short video clips on WhatsApp (+91 91776 57576). After our team verifies the issue, we dispatch a replacement unit or parts at zero cost. Damage caused by the customer is not covered.',
       ],
     },
     {
       n: '04',
-      id: 'processing',
-      h: 'Refund Processing Timelines',
+      id: 'warranty',
+      h: 'Product Warranty',
       ps: [
-        'Approved refunds are inspected at our Nellore warehouse and credited directly via NEFT / UPI within 5 to 7 business days.',
-        'Nothing in this policy limits your statutory consumer protection rights under Indian law.',
+        'Warranty covers manufacturing defects only. Damage caused by the customer is never covered on any product.',
+        'Gearbox: covered against manufacturing defects. Warranty is void if the gearbox is run without oil, suffers internal water damage, or is damaged by the customer.',
+        'Motor: covered against manufacturing defects. Warranty is void if the motor fails due to running on single-phase current, or is damaged by the customer.',
+        'Float: 1 year warranty against defects in any condition, except customer-caused damage.',
+        'Aerator sets and other items carry the specific warranty stated on each product page.',
       ],
     },
   ];
@@ -59,7 +62,7 @@ export default function RefundPolicyPage() {
             Refund & Cancellation Policy
           </h1>
           <p className="text-base sm:text-lg text-[#3D4A63] font-medium max-w-2xl leading-relaxed mt-1">
-            Clear guidelines on order cancellations, defect replacements, and refund timelines.
+            Clear guidelines on order cancellations, defect replacements, and product warranty.
           </p>
 
           {/* Legal Navigation Pills */}
