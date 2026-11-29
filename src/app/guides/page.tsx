@@ -25,6 +25,13 @@ const guides = [
       'Efficiency, heat, running cost and lifespan compared for continuous pond duty — and when each type is the right buy.',
     tag: 'Gearboxes',
   },
+  {
+    href: '/guides/ss-202-vs-ss-304-aerator-frames',
+    title: 'SS 202 vs SS 304 aerator frames',
+    blurb:
+      'How the two stainless grades differ on nickel, cost and rust — and which one survives brackish, coastal pond water.',
+    tag: 'Frames',
+  },
 ];
 
 const breadcrumbLd = {

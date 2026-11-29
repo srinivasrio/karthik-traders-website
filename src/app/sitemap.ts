@@ -24,6 +24,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
         '/guides',
         '/guides/paddle-wheel-aerator-sizing',
         '/guides/worm-vs-bevel-gearbox',
+        '/guides/ss-202-vs-ss-304-aerator-frames',
         '/privacy-policy',
         '/terms-conditions',
         '/refund-policy',
