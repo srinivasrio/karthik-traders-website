@@ -197,7 +197,7 @@ export default function ContactPage() {
             </div>
             <div className="p-5 bg-white flex flex-wrap items-center justify-between gap-3 border-t border-[#EEF2F8]">
               <p className="text-xs sm:text-sm text-[#3D4A63] leading-relaxed max-w-sm font-medium">
-                D.No: 15-2-124, Subedar Pet, Near Vegetable Market, Nellore - 524001, Andhra Pradesh.
+                Shop No. 13, Opp. Madhura Sweets Line, Near MRF Tyres Line, Subedar Pet, Nellore - 524001, Andhra Pradesh.
               </p>
               <a
                 href={CONTACT_INFO.mapsUrl}

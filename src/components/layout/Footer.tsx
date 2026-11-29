@@ -454,7 +454,7 @@ export default function Footer() {
         {/* Bottom Legal & Attribution */}
         <div className="mt-10 py-6 border-t border-[#C4D9FF] flex flex-wrap gap-4 items-center justify-between text-xs text-[#3D4A63]">
           <div>
-            © {currentYear} Karthik Traders. All rights reserved. Opp. Madhura Sweets Line, Subedar Pet, Nellore.
+            © {currentYear} Karthik Traders. All rights reserved. Shop No. 13, Opp. Madhura Sweets Line, Subedar Pet, Nellore.
           </div>
           <div>
             Developed by{' '}

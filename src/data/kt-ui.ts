@@ -84,7 +84,7 @@ export const CONTACT_INFO = {
   email: 'karthiktrader111@gmail.com',
   instagram: 'https://www.instagram.com/karthik_traders_1?xtok=MXFoOXJjbmt4eHh5dw==',
   facebook: 'https://www.facebook.com/share/1E2YvYdWZZ/',
-  address: 'Opp. Madhura Sweets Line, Near MRF Tyres Line, Subedar Pet, Nellore, Andhra Pradesh 524001, India.',
+  address: 'Shop No. 13, Opp. Madhura Sweets Line, Near MRF Tyres Line, Subedar Pet, Nellore, Andhra Pradesh 524001, India.',
   hours: 'Mon – Sat: 8:00 AM – 8:00 PM | Sun: 8:00 AM – 2:00 PM',
   mapEmbed: 'https://maps.google.com/maps?q=Karthik+Traders+Aquaculture+Nellore&t=&z=15&ie=UTF8&iwloc=&output=embed',
   directions: 'https://www.google.com/maps/dir/?api=1&destination=Karthik+Traders+Nellore',

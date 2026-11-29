@@ -70,7 +70,7 @@ export default function MapSection() {
                                 <div className="flex items-start gap-3">
                                     <span className="text-xl mt-0.5">🏢</span>
                                     <p className="text-steel-600 leading-relaxed text-sm md:text-base">
-                                        Opp. Madhura Sweets Line, Near MRF Tyres Line,<br />
+                                        Shop No. 13, Opp. Madhura Sweets Line, Near MRF Tyres Line,<br />
                                         Subedar Pet,<br />
                                         Nellore, Andhra Pradesh 524001
                                     </p>

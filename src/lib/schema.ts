@@ -41,7 +41,7 @@ export const businessJsonLd = {
       priceRange: '₹₹',
       address: {
         '@type': 'PostalAddress',
-        streetAddress: 'Opp. Madhura Sweets Line, Near MRF Tyres Line, Subedar Pet',
+        streetAddress: 'Shop No. 13, Opp. Madhura Sweets Line, Near MRF Tyres Line, Subedar Pet',
         addressLocality: 'Nellore',
         addressRegion: 'Andhra Pradesh',
         postalCode: '524001',
