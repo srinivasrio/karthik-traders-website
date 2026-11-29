@@ -65,6 +65,10 @@ export const metadata: Metadata = {
     icon: '/favicon-v7.png',
     apple: '/favicon-v7.png',
   },
+  // Google Search Console ownership verification (URL-prefix property).
+  verification: {
+    google: 'ourdRG4Re61ADfIkoXPSiq8DXVlDp3g8ZsnCc9ydu90',
+  },
 };
 
 export const viewport: Viewport = {
