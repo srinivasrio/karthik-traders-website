@@ -2,6 +2,7 @@ import { allSpares } from '@/data/products';
 import { getLiveProductsAction } from '@/lib/products-server';
 import SparesClient from './SparesClient';
 import JsonLd from '@/components/seo/JsonLd';
+import Faq from '@/components/seo/Faq';
 import { categoryJsonLd } from '@/lib/schema';
 import type { Metadata } from 'next';
 
@@ -40,6 +41,22 @@ export default async function SparesPage() {
                     </p>
                 </div>
             </section>
+            <Faq
+                items={[
+                    {
+                        q: 'What aerator spare parts do you stock?',
+                        a: 'We carry motor covers, HDPE floats, fan mouldings, frames, rods and kit boxes for paddle wheel aerators, ready to ship from Nellore.',
+                    },
+                    {
+                        q: 'Do your spares fit both Aqualion and Sea Boss aerators?',
+                        a: 'We stock parts for both Aqualion and Sea Boss units. Tell us your model and the part you need when ordering so we can confirm the correct fit.',
+                    },
+                    {
+                        q: 'How often should aerator spares be replaced?',
+                        a: 'Replace worn floats, fans and bushes as soon as aeration drops or parts show damage. Timely replacement protects the motor and gearbox and keeps oxygen levels steady through the crop.',
+                    },
+                ]}
+            />
         </>
     );
 }

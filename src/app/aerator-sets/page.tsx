@@ -2,6 +2,7 @@ import { aeratorSets } from '@/data/products';
 import { getLiveProductsAction } from '@/lib/products-server';
 import AeratorSetsClient from './AeratorSetsClient';
 import JsonLd from '@/components/seo/JsonLd';
+import Faq from '@/components/seo/Faq';
 import { categoryJsonLd } from '@/lib/schema';
 import type { Metadata } from 'next';
 
@@ -42,6 +43,26 @@ export default async function AeratorSetsPage() {
                     </p>
                 </div>
             </section>
+            <Faq
+                items={[
+                    {
+                        q: 'What comes in a paddle wheel aerator set?',
+                        a: 'A complete set includes the motor, gearbox, floats, frame and paddle wheels — assembled and ready to drop into the pond. You do not need to source the parts separately.',
+                    },
+                    {
+                        q: 'SS 202 or SS 304 frame — which should I choose?',
+                        a: 'SS 304 stainless steel resists corrosion better and is the safer choice for brackish or coastal water where frames rust faster. SS 202 costs less and suits lower-salinity ponds.',
+                    },
+                    {
+                        q: 'What size aerator set does my farm need?',
+                        a: 'A 2 HP four-paddle set is the most common choice for a typical shrimp pond, but the right size depends on pond area, depth and stocking. Send us your pond details and we will match the set.',
+                    },
+                    {
+                        q: 'Do aerator sets come with a warranty and invoice?',
+                        a: 'Yes. Every set ships with a manufacturer warranty and a GST invoice, with delivery across Andhra Pradesh, Telangana, Tamil Nadu and Odisha.',
+                    },
+                ]}
+            />
         </>
     );
 }

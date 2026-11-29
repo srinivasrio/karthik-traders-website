@@ -2,6 +2,7 @@ import { motors, allGearboxes } from '@/data/products';
 import { getLiveProductsAction } from '@/lib/products-server';
 import ProductsClient from './ProductsClient';
 import JsonLd from '@/components/seo/JsonLd';
+import Faq from '@/components/seo/Faq';
 import { categoryJsonLd } from '@/lib/schema';
 import type { Metadata } from 'next';
 
@@ -47,6 +48,30 @@ export default async function ProductsPage() {
                     </p>
                 </div>
             </section>
+            <Faq
+                items={[
+                    {
+                        q: 'What HP motor do I need for my pond?',
+                        a: 'It depends on pond size, depth and stocking density. A 2 HP paddle wheel unit is a common choice for around a 1-acre shrimp pond, but call us with your pond details and we will recommend the right horsepower and paddle count.',
+                    },
+                    {
+                        q: 'Aqualion or Sea Boss — which motor should I buy?',
+                        a: 'Both are copper-wound and IP55-rated. Aqualion is the premium range built for longevity and heavy use; Sea Boss is the value range that still performs well. Pick Aqualion for maximum durability, Sea Boss for best price.',
+                    },
+                    {
+                        q: 'What is the difference between a worm (A2) and a bevel (A3) gearbox?',
+                        a: 'A worm gearbox (A2) is simpler and lower cost, suited to lighter duty. A bevel gearbox (A3) runs more efficiently and handles higher torque and continuous heavy loads, so it lasts longer on demanding farms.',
+                    },
+                    {
+                        q: 'Can these motors run continuously, 24 hours a day?',
+                        a: 'Yes. The motors are rated for S1 continuous duty with IP55 protection against dust and water, so they are built to run around the clock in pond conditions.',
+                    },
+                    {
+                        q: 'Do the motors and gearboxes come with a warranty?',
+                        a: 'Yes, they are sold with a manufacturer warranty and a GST invoice. Warranty terms are printed on the invoice; contact us if you need a replacement or service.',
+                    },
+                ]}
+            />
         </>
     );
 }

@@ -4,6 +4,7 @@ import dynamic from 'next/dynamic';
 import HeroSection from '@/components/home/HeroSection';
 import CategorySection from '@/components/home/CategorySection';
 import LazyMount from '@/components/ui/LazyMount';
+import Faq from '@/components/seo/Faq';
 
 // Below-the-fold sections: code-split and mounted only when scrolled near.
 // Keeps framer-motion + the large Compare/Brands sections out of the
@@ -59,6 +60,32 @@ export default function Home() {
           </p>
         </div>
       </section>
+
+      {/* 10. FAQ — citable Q&A for users and AI answer engines */}
+      <Faq
+        items={[
+          {
+            q: 'Where is Karthik Traders located?',
+            a: 'Karthik Traders is in Subedar Pet, Nellore, Andhra Pradesh. We have supplied aquaculture equipment to shrimp and fish farmers across coastal South India since 2018.',
+          },
+          {
+            q: 'Which aerator brands does Karthik Traders sell?',
+            a: 'We stock two brands: Aqualion, the premium range, and Sea Boss, the value range. Both cover paddle wheel aerators, motors, gearboxes and spare parts.',
+          },
+          {
+            q: 'Do you deliver outside Nellore?',
+            a: 'Yes. We deliver across Andhra Pradesh, Telangana, Tamil Nadu and Odisha, with a GST invoice on every order.',
+          },
+          {
+            q: 'Do your products come with a warranty?',
+            a: 'Yes, products are sold with a manufacturer warranty and a GST invoice. Warranty terms are shown on the invoice.',
+          },
+          {
+            q: 'How do I place a bulk or dealer order?',
+            a: 'Call or WhatsApp our sales line, or use the Bulk Orders page to send your requirement. We handle wholesale and dealer pricing for larger quantities.',
+          },
+        ]}
+      />
     </div>
   );
 }

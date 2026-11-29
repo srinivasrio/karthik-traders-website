@@ -2,6 +2,7 @@ import { longArmProducts } from '@/data/products';
 import { getLiveProductsAction } from '@/lib/products-server';
 import LongArmClient from './LongArmClient';
 import JsonLd from '@/components/seo/JsonLd';
+import Faq from '@/components/seo/Faq';
 import { categoryJsonLd } from '@/lib/schema';
 import type { Metadata } from 'next';
 
@@ -40,6 +41,22 @@ export default async function LongArmPage() {
                     </p>
                 </div>
             </section>
+            <Faq
+                items={[
+                    {
+                        q: 'What is a long arm aerator?',
+                        a: 'A long arm aerator has an extended drive arm so the paddle wheel reaches further from the bank. It is used for deeper ponds and wide channels where a standard aerator cannot circulate water effectively.',
+                    },
+                    {
+                        q: 'When should I use a long arm aerator instead of a standard set?',
+                        a: 'Choose a long arm unit for deep ponds, long channels or layouts where you need to drive water across a greater span. For regular shallow shrimp ponds a standard paddle wheel set is usually enough.',
+                    },
+                    {
+                        q: 'Do you stock long arm spare parts?',
+                        a: 'Yes. We carry long-arm gearboxes and replacement parts including fans, floats, bushes and stands, held in Nellore with delivery across South India.',
+                    },
+                ]}
+            />
         </>
     );
 }
