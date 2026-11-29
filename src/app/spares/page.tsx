@@ -3,6 +3,8 @@ import SimpleLoadingScreen from '@/components/ui/SimpleLoadingScreen';
 import { allSpares } from '@/data/products';
 import { getLiveProductsAction } from '@/lib/products-server';
 import SparesClient from './SparesClient';
+import JsonLd from '@/components/seo/JsonLd';
+import { categoryJsonLd } from '@/lib/schema';
 import type { Metadata } from 'next';
 
 // Dynamic render so the client grid (useSearchParams) is server-rendered,
@@ -22,6 +24,7 @@ export default async function SparesPage() {
     return (
         <>
             <h1 className="sr-only">Aerator Spare Parts</h1>
+            <JsonLd data={categoryJsonLd(products, { categoryTitle: 'Spares', categoryHref: '/spares' })} />
             <Suspense fallback={<SimpleLoadingScreen />}>
                 <SparesClient initialProducts={products} />
             </Suspense>

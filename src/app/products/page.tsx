@@ -3,6 +3,8 @@ import SimpleLoadingScreen from '@/components/ui/SimpleLoadingScreen';
 import { motors, allGearboxes } from '@/data/products';
 import { getLiveProductsAction } from '@/lib/products-server';
 import ProductsClient from './ProductsClient';
+import JsonLd from '@/components/seo/JsonLd';
+import { categoryJsonLd } from '@/lib/schema';
 import type { Metadata } from 'next';
 
 // Dynamic render so the client grid (which calls useSearchParams) is
@@ -26,6 +28,7 @@ export default async function ProductsPage() {
         <>
             {/* Server-rendered H1 so it is present in initial HTML for crawlers */}
             <h1 className="sr-only">Aerator Motors &amp; Gearboxes</h1>
+            <JsonLd data={categoryJsonLd(products, { categoryTitle: 'Motors & Gearboxes', categoryHref: '/products' })} />
             <Suspense fallback={<SimpleLoadingScreen />}>
                 <ProductsClient initialProducts={products} />
             </Suspense>

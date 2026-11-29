@@ -3,6 +3,8 @@ import SimpleLoadingScreen from '@/components/ui/SimpleLoadingScreen';
 import { aeratorSets } from '@/data/products';
 import { getLiveProductsAction } from '@/lib/products-server';
 import AeratorSetsClient from './AeratorSetsClient';
+import JsonLd from '@/components/seo/JsonLd';
+import { categoryJsonLd } from '@/lib/schema';
 import type { Metadata } from 'next';
 
 // Dynamic render so the client grid (useSearchParams) is server-rendered,
@@ -23,6 +25,7 @@ export default async function AeratorSetsPage() {
     return (
         <>
             <h1 className="sr-only">Paddle Wheel Aerator Sets</h1>
+            <JsonLd data={categoryJsonLd(products, { categoryTitle: 'Aerator Sets', categoryHref: '/aerator-sets' })} />
             <Suspense fallback={<SimpleLoadingScreen />}>
                 <AeratorSetsClient initialProducts={products} />
             </Suspense>

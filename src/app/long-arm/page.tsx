@@ -3,6 +3,8 @@ import SimpleLoadingScreen from '@/components/ui/SimpleLoadingScreen';
 import { longArmProducts } from '@/data/products';
 import { getLiveProductsAction } from '@/lib/products-server';
 import LongArmClient from './LongArmClient';
+import JsonLd from '@/components/seo/JsonLd';
+import { categoryJsonLd } from '@/lib/schema';
 import type { Metadata } from 'next';
 
 // Dynamic render so the client grid (useSearchParams) is server-rendered,
@@ -22,6 +24,7 @@ export default async function LongArmPage() {
     return (
         <>
             <h1 className="sr-only">Long Arm Aerators</h1>
+            <JsonLd data={categoryJsonLd(products, { categoryTitle: 'Long Arm', categoryHref: '/long-arm' })} />
             <Suspense fallback={<SimpleLoadingScreen />}>
                 <LongArmClient initialProducts={products} />
             </Suspense>

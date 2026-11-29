@@ -18,6 +18,11 @@ const plain = (s: string) =>
 
 const stripTel = (tel: string) => tel.replace('tel:', '');
 
+// Strip query/tracking params so sameAs points at clean canonical profile URLs
+// (the Instagram URL carries a ?xtok= tracking param).
+const cleanUrl = (u: string) => u.split('?')[0];
+const SAME_AS = [cleanUrl(CONTACT_INFO.facebook), cleanUrl(CONTACT_INFO.instagram)];
+
 // ── Sitewide: LocalBusiness + Organization + WebSite ────────────────────────
 export const businessJsonLd = {
   '@context': 'https://schema.org',
@@ -58,7 +63,7 @@ export const businessJsonLd = {
         },
       ],
       hasMap: CONTACT_INFO.mapsUrl,
-      sameAs: [CONTACT_INFO.facebook, CONTACT_INFO.instagram],
+      sameAs: SAME_AS,
       contactPoint: [
         {
           '@type': 'ContactPoint',
@@ -81,7 +86,7 @@ export const businessJsonLd = {
       name: 'Karthik Traders',
       url: `${SITE_URL}/`,
       logo: abs('/assets/logo-emblem.png'),
-      sameAs: [CONTACT_INFO.facebook, CONTACT_INFO.instagram],
+      sameAs: SAME_AS,
     },
     {
       '@type': 'WebSite',
@@ -125,7 +130,7 @@ export function productJsonLd(
     description: product.description
       ? plain(product.description)
       : `${product.name} — aquaculture equipment from Karthik Traders with warranty and delivery across India.`,
-    sku: product.id || product.slug,
+    sku: product.slug, // stable, human-readable — avoids exposing the DB UUID
     offers: {
       '@type': 'Offer',
       url,
@@ -157,6 +162,39 @@ export function productJsonLd(
           },
           { '@type': 'ListItem', position: 3, name: product.name, item: url },
         ],
+      },
+    ],
+  };
+}
+
+// ── Category listing: ItemList + BreadcrumbList ─────────────────────────────
+// Server-rendered on the listing pages, which show prices in HTML but carried
+// no structured data. Each item points at its detail page under this base path.
+export function categoryJsonLd(
+  products: { slug: string; name: string }[],
+  opts: { categoryTitle: string; categoryHref: string },
+) {
+  const base = `${SITE_URL}${opts.categoryHref}`;
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+          { '@type': 'ListItem', position: 2, name: opts.categoryTitle, item: base },
+        ],
+      },
+      {
+        '@type': 'ItemList',
+        name: opts.categoryTitle,
+        numberOfItems: products.length,
+        itemListElement: products.map((p, i) => ({
+          '@type': 'ListItem',
+          position: i + 1,
+          url: `${base}/${p.slug}`,
+          name: plain(p.name),
+        })),
       },
     ],
   };
