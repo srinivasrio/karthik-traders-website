@@ -6,6 +6,7 @@ import { formatPrice } from '@/data/products';
 import { useAuth } from '@/context/AuthContext';
 import { useCart } from '@/context/CartContext';
 import { COUPONS_STORE } from '@/data/kt-ui';
+import { resolveCanonicalAeratorSlug } from '@/lib/aerator-catalog';
 import { validateCoupon } from '@/app/actions/validateCoupon';
 import LoyaltyRedemptionControl from '@/components/checkout/LoyaltyRedemptionControl';
 import {
@@ -255,7 +256,7 @@ export default function CartPage() {
                     <Link
                       href={
                         item.category === 'aerator-set' || item.category === 'aerators'
-                          ? `/aerator-sets/${item.slug}`
+                          ? `/aerator-sets/${resolveCanonicalAeratorSlug(item.slug || '')}`
                           : `/products/${item.slug}`
                       }
                       className="font-extrabold text-sm sm:text-base text-[#0B1A33] hover:text-[#4338CA] leading-snug line-clamp-2"

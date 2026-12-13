@@ -18,7 +18,7 @@ export default function HeroSection() {
       tag: 'AERATOR SETS',
       t1: 'Complete',
       t2: 'Aerators',
-      href: '/aerator-sets',
+      href: '/aerators',
       img: '/assets/hero-aerator-card-t.png',
     },
     {

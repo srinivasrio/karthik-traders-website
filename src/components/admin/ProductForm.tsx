@@ -11,7 +11,8 @@ import {
     ChevronUpIcon,
     SparklesIcon,
 } from '@heroicons/react/24/outline';
-import { CATEGORIES, BRANDS, SPEC_TEMPLATES, CATEGORY_GROUPS, FEATURE_TEMPLATES } from '@/data/admin-constants';
+import { CATEGORIES, BRANDS, SPEC_TEMPLATES, CATEGORY_GROUPS, FEATURE_TEMPLATES, AERATOR_HP_CATEGORIES, AERATOR_PHASES } from '@/data/admin-constants';
+import { resolveHpCategory, resolveLegacyModel, resolvePhase } from '@/lib/aerator-catalog';
 import ImageUploader from './ImageUploader';
 import ProductPreviewCard from './ProductPreviewCard';
 
@@ -198,6 +199,9 @@ export default function ProductForm({ mode, productId, returnUrl = '/admin/produ
     const [name, setName] = useState('');
     const [slug, setSlug] = useState('');
     const [model, setModel] = useState('');
+    const [legacyModel, setLegacyModel] = useState('');
+    const [hpCategory, setHpCategory] = useState('4HP');
+    const [phase, setPhase] = useState('Three Phase');
     const [brand, setBrand] = useState('custom');
     const [customBrand, setCustomBrand] = useState('');
     const [category, setCategory] = useState('aerator-set');
@@ -278,14 +282,17 @@ export default function ProductForm({ mode, productId, returnUrl = '/admin/produ
                     setCustomBrand('');
                 }
 
-                // Extract model
+                // Extract model, legacy model, hp category & phase
                 const m = specsData.model ||
                     specsData['Model number'] ||
                     specsData.Model || '';
                 setModel(m);
+                setLegacyModel(resolveLegacyModel({ specifications: specsData }));
+                setHpCategory(resolveHpCategory({ name: data.name, specifications: specsData }) || '4HP');
+                setPhase(resolvePhase({ model: m, specifications: specsData }) || 'Three Phase');
 
                 // Extract specs (filter out internal keys)
-                const internalKeys = ['brand', 'model', 'features', 'components', 'warranty', 'weight', 'category'];
+                const internalKeys = ['brand', 'model', 'features', 'components', 'warranty', 'weight', 'category', 'legacy_model', 'legacy_slug', 'hp_category', 'phase', 'publish_status'];
                 const specRows: SpecRow[] = Object.entries(specsData)
                     .filter(([k]) => !internalKeys.includes(k.toLowerCase()))
                     .filter(([, v]) => typeof v === 'string' || typeof v === 'number')
@@ -453,7 +460,20 @@ export default function ProductForm({ mode, productId, returnUrl = '/admin/produ
 
         // Add brand & model for backwards compatibility
         result.brand = brandValue;
-        if (model) result.model = model;
+        if (model) {
+            result.model = model;
+            result['Model number'] = model;
+        }
+        if (legacyModel) {
+            result.legacy_model = legacyModel;
+        }
+        if (category === 'aerator-set' || category === 'aerators') {
+            result.hp_category = hpCategory;
+            result['HP Category'] = `${hpCategory} Aerators`;
+            result.phase = phase;
+            result['Motor Phase'] = phase;
+            result.publish_status = isActive ? 'published' : 'draft';
+        }
 
         // Add features array
         const cleanFeatures = features.map(f => f.trim()).filter(Boolean);
@@ -483,7 +503,9 @@ export default function ProductForm({ mode, productId, returnUrl = '/admin/produ
     const validate = (): string | null => {
         if (!name.trim()) return 'Product name is required';
         if (!slug.trim()) return 'Slug is required';
-        if (!sellingPrice || parseFloat(sellingPrice) <= 0) return 'Selling price must be greater than 0';
+        if (isActive && (!sellingPrice || parseFloat(sellingPrice) <= 0)) {
+            return 'Selling price must be greater than 0 before publishing';
+        }
         if (brand === 'custom' && !customBrand.trim()) return 'Custom brand name is required';
         return null;
     };
@@ -505,7 +527,7 @@ export default function ProductForm({ mode, productId, returnUrl = '/admin/produ
                 name: name.trim(),
                 slug: slug.trim(),
                 category: mapCategoryToDb(category),
-                price: parseFloat(sellingPrice),
+                price: parseFloat(sellingPrice) || 0,
                 mrp: mrp ? parseFloat(mrp) : null,
                 stock: parseInt(stock) || 0,
                 description: description.trim() || null,
@@ -724,6 +746,52 @@ export default function ProductForm({ mode, productId, returnUrl = '/admin/produ
                                         ))}
                                     </select>
                                 </div>
+
+                                {/* Aerator HP Category, Phase & Legacy Model */}
+                                {isAeratorSet && (
+                                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 p-3 rounded-xl bg-sky-50/70 border border-sky-200/80">
+                                        <div>
+                                            <label className="block text-xs font-semibold text-slate-700 mb-1">
+                                                HP Category <span className="text-red-400">*</span>
+                                            </label>
+                                            <select
+                                                value={hpCategory}
+                                                onChange={e => setHpCategory(e.target.value)}
+                                                className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white"
+                                            >
+                                                {AERATOR_HP_CATEGORIES.map(hp => (
+                                                    <option key={hp.value} value={hp.value}>{hp.label}</option>
+                                                ))}
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label className="block text-xs font-semibold text-slate-700 mb-1">
+                                                Phase Classification <span className="text-red-400">*</span>
+                                            </label>
+                                            <select
+                                                value={phase}
+                                                onChange={e => setPhase(e.target.value)}
+                                                className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white"
+                                            >
+                                                {AERATOR_PHASES.map(ph => (
+                                                    <option key={ph.value} value={ph.value}>{ph.label}</option>
+                                                ))}
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label className="block text-xs font-semibold text-slate-700 mb-1">
+                                                Legacy Model Alias
+                                            </label>
+                                            <input
+                                                type="text"
+                                                value={legacyModel}
+                                                onChange={e => setLegacyModel(e.target.value)}
+                                                placeholder="e.g., HV 13 W"
+                                                className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white"
+                                            />
+                                        </div>
+                                    </div>
+                                )}
 
                                 {/* Visibility & Best Selling toggles */}
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
@@ -1061,6 +1129,8 @@ export default function ProductForm({ mode, productId, returnUrl = '/admin/produ
                                     model={model}
                                     brand={brand === 'custom' ? customBrand : brand}
                                     category={category}
+                                    hpCategory={isAeratorSet ? `${hpCategory} Aerators` : undefined}
+                                    phase={isAeratorSet ? phase : undefined}
                                     mrp={mrp}
                                     sellingPrice={sellingPrice}
                                     warranty={warranty}

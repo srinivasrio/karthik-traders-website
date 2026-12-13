@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { getAuthenticatedUser, getSupabaseAdmin } from '@/lib/loyalty';
+import { normalizeBrandToSlug, normalizeHpSlug } from '@/lib/aerator-catalog';
 
 function mapCategoryToDb(cat: string): string {
     const valid = ['aerators', 'spares', 'motors', 'gearboxes', 'long-arm'];
@@ -9,6 +11,38 @@ function mapCategoryToDb(cat: string): string {
     if (['worm-gearbox', 'bevel-gearbox'].includes(cat)) return 'gearboxes';
     if (['long-arm-gearbox', 'long-arm-spare'].includes(cat)) return 'long-arm';
     return 'spares';
+}
+
+function revalidateAffectedProductPaths(cleanCategory: string, slug: string, brand?: string | null, specs?: Record<string, unknown>) {
+    try {
+        revalidatePath('/');
+        revalidatePath('/sitemap.xml');
+        if (cleanCategory === 'aerators') {
+            revalidatePath('/aerators');
+            revalidatePath('/aerator-sets');
+            revalidatePath('/compare');
+            revalidatePath(`/aerator-sets/${slug}`);
+            const brandSlug = normalizeBrandToSlug(brand);
+            if (brandSlug) {
+                revalidatePath(`/aerators/${brandSlug}`);
+                const hpSlug = normalizeHpSlug(String(specs?.hp_category || specs?.['HP Category'] || ''));
+                if (hpSlug) {
+                    revalidatePath(`/aerators/${brandSlug}/${hpSlug}`);
+                }
+            }
+        } else if (cleanCategory === 'motors' || cleanCategory === 'gearboxes') {
+            revalidatePath('/products');
+            revalidatePath(`/products/${slug}`);
+        } else if (cleanCategory === 'spares') {
+            revalidatePath('/spares');
+            revalidatePath(`/spares/${slug}`);
+        } else if (cleanCategory === 'long-arm') {
+            revalidatePath('/long-arm');
+            revalidatePath(`/long-arm/${slug}`);
+        }
+    } catch (revalErr) {
+        console.warn('Targeted cache revalidation notice:', revalErr);
+    }
 }
 
 export async function POST(request: Request) {
@@ -21,8 +55,10 @@ export async function POST(request: Request) {
         const body = await request.json();
         const { mode, productId, productData } = body;
 
-        if (!productData || !productData.name || !productData.slug || !productData.price) {
-            return NextResponse.json({ success: false, error: 'Missing required product fields (name, slug, price).' }, { status: 400 });
+        const isActive = productData?.is_active ?? true;
+        const parsedPrice = Number(productData?.price ?? 0);
+        if (!productData || !productData.name || !productData.slug || (isActive && (Number.isNaN(parsedPrice) || parsedPrice <= 0))) {
+            return NextResponse.json({ success: false, error: 'Missing required product fields (name, slug, and positive price when active).' }, { status: 400 });
         }
 
         const supabaseAdmin = getSupabaseAdmin();
@@ -34,13 +70,13 @@ export async function POST(request: Request) {
             name: productData.name.trim(),
             slug: productData.slug.trim(),
             category: cleanCategory,
-            price: parseFloat(productData.price),
+            price: Number.isNaN(parsedPrice) ? 0 : parsedPrice,
             mrp: productData.mrp ? parseFloat(productData.mrp) : null,
             stock: parseInt(productData.stock) || 0,
             description: productData.description ? productData.description.trim() : null,
             images: Array.isArray(productData.images) ? productData.images.filter(Boolean) : [],
             specifications: productData.specifications || {},
-            is_active: productData.is_active ?? true,
+            is_active: isActive,
             is_best_selling: productData.is_best_selling ?? false,
             brand: productData.brand || null,
         };
@@ -57,6 +93,7 @@ export async function POST(request: Request) {
                 return NextResponse.json({ success: false, error: error.message }, { status: 500 });
             }
 
+            revalidateAffectedProductPaths(cleanCategory, cleanData.slug, cleanData.brand, cleanData.specifications);
             return NextResponse.json({ success: true, product: data });
         } else {
             if (!productId) {
@@ -75,14 +112,15 @@ export async function POST(request: Request) {
                 return NextResponse.json({ success: false, error: error.message }, { status: 500 });
             }
 
+            revalidateAffectedProductPaths(cleanCategory, cleanData.slug, cleanData.brand, cleanData.specifications);
             return NextResponse.json({ success: true, product: data });
         }
-    } catch (err: any) {
+    } catch (err: unknown) {
         console.error('API /admin/products/save error:', err);
+        const msg = err instanceof Error ? err.message : 'Server error saving product.';
         return NextResponse.json({
             success: false,
-            error: err?.message || 'Server error saving product.'
+            error: msg
         }, { status: 500 });
     }
 }
-

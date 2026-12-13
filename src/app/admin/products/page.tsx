@@ -16,7 +16,15 @@ import {
 } from '@heroicons/react/24/outline';
 import Link from 'next/link';
 import { useSearchParams, useRouter } from 'next/navigation';
-import { CATEGORY_FILTERS, BRANDS } from '@/data/admin-constants';
+import { CATEGORY_FILTERS, BRANDS, AERATOR_HP_CATEGORIES, AERATOR_PHASES } from '@/data/admin-constants';
+import {
+    formatHpCategoryLabel,
+    matchesProductSearch,
+    resolveHpCategory,
+    resolveLegacyModel,
+    resolveModelNumber,
+    resolvePhase,
+} from '@/lib/aerator-catalog';
 import ConfirmationModal from '@/components/ui/ConfirmationModal';
 
 interface Product {
@@ -192,6 +200,9 @@ function ProductsContent() {
     const [searchQuery, setSearchQuery] = useState('');
     const [activeFilter, setActiveFilter] = useState(initialCategory);
     const [activeBrand, setActiveBrand] = useState(initialBrand);
+    const [activeHp, setActiveHp] = useState('all');
+    const [activePhase, setActivePhase] = useState('all');
+    const [activeStatus, setActiveStatus] = useState<'all' | 'published' | 'draft'>('all');
     const [sortBy, setSortBy] = useState('name-asc');
     const [viewMode, setViewMode] = useState<'table' | 'grid'>('table');
     const [currentPage, setCurrentPage] = useState(1);
@@ -238,18 +249,26 @@ function ProductsContent() {
             });
         }
 
-        // Search
+        // HP Category filter
+        if (activeHp !== 'all') {
+            filtered = filtered.filter(p => resolveHpCategory(p) === activeHp);
+        }
+
+        // Phase filter
+        if (activePhase !== 'all') {
+            filtered = filtered.filter(p => resolvePhase(p) === activePhase);
+        }
+
+        // Publish status filter
+        if (activeStatus === 'published') {
+            filtered = filtered.filter(p => p.is_active !== false);
+        } else if (activeStatus === 'draft') {
+            filtered = filtered.filter(p => p.is_active === false);
+        }
+
+        // Search (supports old & new model numbers, HP, phase)
         if (searchQuery.trim()) {
-            const q = searchQuery.toLowerCase();
-            filtered = filtered.filter(p => {
-                const model = p.specifications?.model || p.specifications?.['Model number'] || '';
-                return (
-                    p.name.toLowerCase().includes(q) ||
-                    p.category.toLowerCase().includes(q) ||
-                    (p.brand || '').toLowerCase().includes(q) ||
-                    model.toLowerCase().includes(q)
-                );
-            });
+            filtered = filtered.filter(p => matchesProductSearch(p, searchQuery));
         }
 
         // Sort
@@ -268,7 +287,7 @@ function ProductsContent() {
 
         setFilteredProducts(filtered);
         setCurrentPage(1);
-    }, [searchQuery, products, activeFilter, activeBrand, sortBy]);
+    }, [searchQuery, products, activeFilter, activeBrand, activeHp, activePhase, activeStatus, sortBy]);
 
     const fetchProducts = async () => {
         setLoading(true);
@@ -501,6 +520,55 @@ function ProductsContent() {
                 ))}
             </div>
 
+            {/* HP Category, Phase & Publish Status Filters */}
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+                <select
+                    aria-label="Filter by HP Category"
+                    value={activeHp}
+                    onChange={e => setActiveHp(e.target.value)}
+                    className="px-2.5 py-1 text-[11px] font-medium border border-slate-300 rounded-lg bg-white text-slate-700"
+                >
+                    <option value="all">All HP Categories</option>
+                    {AERATOR_HP_CATEGORIES.map(hp => (
+                        <option key={hp.value} value={hp.value}>{hp.label}</option>
+                    ))}
+                </select>
+                <select
+                    aria-label="Filter by Phase"
+                    value={activePhase}
+                    onChange={e => setActivePhase(e.target.value)}
+                    className="px-2.5 py-1 text-[11px] font-medium border border-slate-300 rounded-lg bg-white text-slate-700"
+                >
+                    <option value="all">All Phases</option>
+                    {AERATOR_PHASES.map(ph => (
+                        <option key={ph.value} value={ph.value}>{ph.label}</option>
+                    ))}
+                </select>
+                <select
+                    aria-label="Filter by Publish Status"
+                    value={activeStatus}
+                    onChange={e => setActiveStatus(e.target.value as 'all' | 'published' | 'draft')}
+                    className="px-2.5 py-1 text-[11px] font-medium border border-slate-300 rounded-lg bg-white text-slate-700"
+                >
+                    <option value="all">All Statuses</option>
+                    <option value="published">Published</option>
+                    <option value="draft">Draft / Unpublished</option>
+                </select>
+                {(activeHp !== 'all' || activePhase !== 'all' || activeStatus !== 'all') && (
+                    <button
+                        type="button"
+                        onClick={() => {
+                            setActiveHp('all');
+                            setActivePhase('all');
+                            setActiveStatus('all');
+                        }}
+                        className="text-[11px] font-semibold text-aqua-700 hover:underline"
+                    >
+                        Reset Aerator Filters
+                    </button>
+                )}
+            </div>
+
             {/* Bulk Actions Bar */}
             {selectedIds.size > 0 && (
                 <div className="mt-3 flex items-center gap-3 p-2.5 bg-aqua-50 border border-aqua-200 rounded-lg">
@@ -580,10 +648,13 @@ function ProductsContent() {
                                     const img = product.images && product.images.length > 0 ? product.images[0] : null;
                                     const brandLabel = getBrandLabel(product);
                                     const brandColor = getBrandColor(product);
-                                    const model = product.specifications?.model || product.specifications?.['Model number'] || '';
+                                    const model = resolveModelNumber(product);
+                                    const legacyModel = resolveLegacyModel(product);
+                                    const hpLabel = formatHpCategoryLabel(resolveHpCategory(product));
+                                    const phase = resolvePhase(product);
 
                                     return (
-                                        <tr key={product.id} className={`hover:bg-slate-50 transition-colors ${!product.is_active ? 'opacity-60' : ''}`}>
+                                        <tr key={product.id} className={`hover:bg-slate-50 transition-colors ${!product.is_active ? 'opacity-75 bg-slate-50/50' : ''}`}>
                                             <td className="px-2 py-2">
                                                 <input
                                                     type="checkbox"
@@ -608,7 +679,10 @@ function ProductsContent() {
                                                     </div>
                                                     <div className="min-w-0">
                                                         <p className="text-xs font-medium text-slate-900 truncate max-w-[250px]">{product.name}</p>
-                                                        {model && <p className="text-[10px] text-slate-400 truncate">{model}</p>}
+                                                        <div className="flex flex-wrap items-center gap-1 mt-0.5">
+                                                            {model && <span className="text-[10px] font-bold text-indigo-700 bg-indigo-50 px-1.5 py-0.2 rounded">{model}</span>}
+                                                            {legacyModel && <span className="text-[9px] text-slate-400">(was {legacyModel})</span>}
+                                                        </div>
                                                     </div>
                                                 </div>
                                             </td>
@@ -620,12 +694,25 @@ function ProductsContent() {
                                                 )}
                                             </td>
                                             <td className="px-3 py-2">
-                                                <span className="text-[10px] px-1.5 py-0.5 bg-slate-100 text-slate-600 rounded">
-                                                    {formatCategory(product.category)}
-                                                </span>
+                                                <div className="flex flex-col gap-0.5 items-start">
+                                                    <span className="text-[10px] px-1.5 py-0.5 bg-slate-100 text-slate-700 rounded font-medium">
+                                                        {hpLabel || formatCategory(product.category)}
+                                                    </span>
+                                                    {phase && (
+                                                        <span className={`text-[9px] px-1.5 py-0.5 rounded font-semibold ${
+                                                            phase === 'Single Phase'
+                                                                ? 'bg-amber-100 text-amber-800'
+                                                                : 'bg-sky-50 text-sky-700'
+                                                        }`}>
+                                                            {phase}
+                                                        </span>
+                                                    )}
+                                                </div>
                                             </td>
                                             <td className="px-3 py-2">
-                                                <p className="text-xs font-medium text-slate-900">₹{product.price.toLocaleString('en-IN')}</p>
+                                                <p className="text-xs font-medium text-slate-900">
+                                                    {product.price > 0 ? `₹${product.price.toLocaleString('en-IN')}` : <span className="text-slate-400 italic">Not set</span>}
+                                                </p>
                                                 {product.mrp && product.mrp > product.price && (
                                                     <p className="text-[10px] text-slate-400 line-through">₹{product.mrp.toLocaleString('en-IN')}</p>
                                                 )}
@@ -644,10 +731,10 @@ function ProductsContent() {
                                                     className={`px-1.5 py-0.5 rounded text-[10px] font-medium transition-colors ${
                                                         product.is_active
                                                             ? 'bg-green-100 text-green-700 hover:bg-green-200'
-                                                            : 'bg-slate-100 text-slate-500 hover:bg-slate-200'
+                                                            : 'bg-amber-100 text-amber-800 hover:bg-amber-200'
                                                     }`}
                                                 >
-                                                    {product.is_active ? 'Visible' : 'Hidden'}
+                                                    {product.is_active ? 'Visible' : 'Draft / Hidden'}
                                                 </button>
                                             </td>
                                             <td className="px-3 py-2 text-right">
@@ -684,9 +771,12 @@ function ProductsContent() {
                         const bVal = product.brand || product.specifications?.brand || '';
                         const brandDef = BRANDS.find(br => br.value === bVal);
                         const brandColorHex = brandDef ? brandDef.color : (bVal && bVal !== 'generic' ? '#A855F7' : '');
+                        const model = resolveModelNumber(product);
+                        const hpLabel = formatHpCategoryLabel(resolveHpCategory(product));
+                        const phase = resolvePhase(product);
  
                         return (
-                            <div key={product.id} className={`bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition-all duration-200 ${!product.is_active ? 'opacity-60' : ''}`}>
+                            <div key={product.id} className={`bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition-all duration-200 ${!product.is_active ? 'opacity-75' : ''}`}>
                                 {/* Image */}
                                 <div className="relative aspect-square bg-transparent">
                                     {img ? (
@@ -704,14 +794,25 @@ function ProductsContent() {
                                             {brandLabel}
                                         </span>
                                     )}
-                                    <span className={`absolute top-1.5 right-1.5 w-2 h-2 rounded-full ${product.is_active ? 'bg-green-500' : 'bg-slate-400'}`} />
+                                    <span className={`absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-full text-[8px] font-bold ${product.is_active ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-800'}`}>
+                                        {product.is_active ? 'Visible' : 'Draft'}
+                                    </span>
                                 </div>
 
                                 {/* Content */}
                                 <div className="p-2.5 space-y-1.5">
                                     <p className="text-[11px] font-semibold text-slate-900 leading-snug line-clamp-2">{product.name}</p>
+                                    {(model || hpLabel || phase) && (
+                                        <div className="flex flex-wrap gap-1">
+                                            {model && <span className="text-[9px] font-bold px-1.5 py-0.5 bg-indigo-50 text-indigo-700 rounded">{model}</span>}
+                                            {hpLabel && <span className="text-[9px] font-medium px-1.5 py-0.5 bg-slate-100 text-slate-700 rounded">{hpLabel}</span>}
+                                            {phase && <span className="text-[9px] font-medium px-1.5 py-0.5 bg-amber-50 text-amber-800 rounded">{phase}</span>}
+                                        </div>
+                                    )}
                                     <div className="flex items-baseline gap-1.5">
-                                        <span className="text-sm font-bold text-green-600">₹{product.price.toLocaleString('en-IN')}</span>
+                                        <span className="text-sm font-bold text-green-600">
+                                            {product.price > 0 ? `₹${product.price.toLocaleString('en-IN')}` : <span className="text-xs text-slate-400 italic">Price TBD</span>}
+                                        </span>
                                         {product.mrp && product.mrp > product.price && (
                                             <span className="text-[10px] text-slate-400 line-through">₹{product.mrp.toLocaleString('en-IN')}</span>
                                         )}

@@ -1,12 +1,15 @@
 "use client";
 
 import { resolveBrandMeta, formatPrice } from '@/data/kt-ui';
+import { formatAeratorCardTitle } from '@/lib/aerator-catalog';
 
 interface ProductPreviewCardProps {
   name: string;
   model: string;
   brand: string;
   category: string;
+  hpCategory?: string;
+  phase?: string;
   mrp: string;
   sellingPrice: string;
   warranty: string;
@@ -21,6 +24,7 @@ export default function ProductPreviewCard({
   model,
   brand,
   category,
+  phase,
   mrp,
   sellingPrice,
   warranty,
@@ -30,7 +34,7 @@ export default function ProductPreviewCard({
   isBestSelling = false,
 }: ProductPreviewCardProps) {
   const brandMeta = resolveBrandMeta(brand, name);
-  const brandKey = brandMeta.label.toLowerCase();
+  const cardModelNumber = (model || '').replace(/^(?:AQL|SB)\s*-\s*/i, '').trim();
 
   const mrpNum = parseFloat(mrp) || 0;
   const priceNum = parseFloat(sellingPrice) || 0;
@@ -40,6 +44,7 @@ export default function ProductPreviewCard({
 
   const cat = (category || '').toLowerCase();
   const isAerator = cat === 'aerators' || cat === 'aerator-set' || cat === 'aerator-sets';
+  const displayTitle = isAerator ? formatAeratorCardTitle(name, model) : name;
   const isOut = stockStatus === 'out-of-stock';
   const isLow = stockStatus === 'limited';
 
@@ -158,31 +163,30 @@ export default function ProductPreviewCard({
 
         {/* Card Content */}
         <div className="flex-1 flex flex-col p-3 sm:p-4 gap-2">
-          {/* Brand & Model Capsules for Aerators */}
+          {/* Phase & Model Capsules for Aerators */}
           {isAerator && (
-            <div className="grid grid-cols-2 gap-2 w-full">
-              {/* Brand Capsule */}
-              <div
-                className="flex items-center justify-center text-center rounded-xl font-black text-[10px] sm:text-xs py-1.5 px-1.5 border shadow-2xs min-w-0"
-                style={{
-                  backgroundColor: brandMeta.bg,
-                  color: brandMeta.fg,
-                  borderColor: brandKey === 'aqualion' ? '#FFDFB0' : brandKey.includes('sea') ? '#C4D9FF' : '#E3E8F0',
-                }}
-              >
-                <span className="tracking-wider uppercase whitespace-nowrap overflow-hidden text-ellipsis">{brandMeta.label}</span>
-              </div>
+            <div className="flex flex-wrap items-stretch gap-1.5 w-full">
+              {phase && (
+                <div
+                  className={`flex-1 min-w-fit flex items-center justify-center text-center rounded-xl font-black text-[10px] sm:text-xs py-1.5 px-2 border shadow-2xs whitespace-nowrap ${
+                    phase === 'Single Phase'
+                      ? 'bg-[#FEF3C7] text-[#92400E] border-[#FDE68A]'
+                      : 'bg-[#EEF2FF] text-[#3730A3] border-[#C7D2FE]'
+                  }`}
+                >
+                  <span>{phase}</span>
+                </div>
+              )}
 
-              {/* Model Capsule */}
-              <div className="flex items-center justify-center text-center rounded-xl text-[11px] sm:text-xs font-black bg-[#E8F1FF] text-[#0B1A33] border border-[#CDE0FF] py-1.5 px-2 truncate shadow-2xs">
-                <span className="truncate">{model || 'Standard'}</span>
+              <div className="flex-1 min-w-fit flex items-center justify-center text-center rounded-xl text-[10px] sm:text-xs font-black bg-[#E8F1FF] text-[#0B1A33] border border-[#CDE0FF] py-1.5 px-2 shadow-2xs whitespace-nowrap">
+                <span>{cardModelNumber || 'Standard'}</span>
               </div>
             </div>
           )}
 
           {/* Product Title */}
           <h3 className="font-extrabold text-[#0B1A33] text-sm leading-snug line-clamp-2">
-            {name || 'Product Title'}
+            {displayTitle || 'Product Title'}
           </h3>
 
           {/* Warranty Badge for Motors, Gearboxes, Spares & Long Arm */}

@@ -91,7 +91,7 @@ export default function MobileBottomNav() {
 
   const getActiveIndex = () => {
     if (pathname === '/') return 0;
-    if (pathname.startsWith('/aerator-sets')) return 1;
+    if (pathname.startsWith('/aerator-sets') || pathname.startsWith('/aerators')) return 1;
     if (pathname.startsWith('/products')) return 2;
     if (pathname.startsWith('/spares')) return 3;
     if (pathname.startsWith('/long-arm')) return 4;

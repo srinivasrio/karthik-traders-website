@@ -12,6 +12,10 @@ import LoyaltyCustomerView from '@/components/dashboard/LoyaltyCustomerView';
 import ReferralDashboardView from '@/components/referral/ReferralDashboardView';
 import DownloadInvoiceBtn from '@/components/invoice/DownloadInvoiceBtn';
 import CustomerOrderDeliveryCard from '@/components/delivery/CustomerOrderDeliveryCard';
+import {
+  resolveCanonicalAeratorSlug,
+  resolveOrderItemDisplayName,
+} from '@/lib/aerator-catalog';
 
 interface OrderItem {
   quantity: number;
@@ -126,12 +130,16 @@ export default function DashboardPage() {
   const fetchOrders = async () => {
     setLoadingOrders(true);
     try {
-      const { data: productsData } = await supabase.from('products').select('id, name, slug');
+      const { data: productsData } = await supabase
+        .from('products')
+        .select('id, name, slug, specifications');
       const productMap = new Map();
       if (productsData) {
         productsData.forEach((p) => {
           productMap.set(p.id, p);
           productMap.set(p.slug, p);
+          const legacySlug = p.specifications?.legacy_slug;
+          if (legacySlug) productMap.set(legacySlug, p);
         });
       }
 
@@ -184,14 +192,22 @@ export default function DashboardPage() {
       if (!error && data) {
         const enriched = data.map((o: any) => {
           const items = (o.order_items || []).map((item: any) => {
-            const dbProduct = productMap.get(item.product_id);
+            const dbProduct =
+              productMap.get(item.product_id) ||
+              productMap.get(resolveCanonicalAeratorSlug(item.product_id || ''));
+            const resolvedName = resolveOrderItemDisplayName({
+              productId: item.product_id,
+              orderCreatedAt: o.created_at,
+              liveProductName: dbProduct?.name,
+              storedProductName: item.product_name,
+            });
             return {
               ...item,
               product: dbProduct || {
-                name: item.product_name || 'Aquaculture Product',
+                name: resolvedName,
                 slug: '',
               },
-              product_name: dbProduct?.name || item.product_name || 'Aquaculture Product',
+              product_name: resolvedName,
             };
           });
           return { ...o, order_items: items };

@@ -9,6 +9,15 @@ import ImageModal from '@/components/ui/ImageModal';
 import ProductCard from '@/components/products/ProductCard';
 import CompareFloatingTray from '@/components/products/CompareFloatingTray';
 import ProductDeliveryEstimator from '@/components/delivery/ProductDeliveryEstimator';
+import {
+  AERATOR_BRAND_META,
+  formatHpCategoryLabel,
+  normalizeBrandToSlug,
+  normalizeHpSlug,
+  resolveHpCategory,
+  resolveModelNumber,
+  resolvePhase,
+} from '@/lib/aerator-catalog';
 
 interface ProductDetailViewProps {
   product: Product;
@@ -74,12 +83,12 @@ export default function ProductDetailView({
   const isOutOfStock = product.stock !== undefined && product.stock <= 0;
   const isLimitedStock = product.stock !== undefined && product.stock > 0 && product.stock <= 3;
   const isAerator = product.category === 'aerator-set' || product.category === 'aerators';
-  const modelNumber =
-    product.specifications?.['Model number'] ||
-    product.specifications?.['Model Number'] ||
-    product.model ||
-    product.name?.match(/\(([^)]+)\)/)?.[1] ||
-    '';
+  const modelNumber = resolveModelNumber(product);
+  const aeratorBrandSlug = isAerator ? normalizeBrandToSlug(product.brand) : null;
+  const aeratorHpCode = isAerator ? resolveHpCategory(product) : undefined;
+  const aeratorHpSlug = aeratorHpCode ? normalizeHpSlug(aeratorHpCode) : null;
+  const aeratorHpLabel = formatHpCategoryLabel(aeratorHpCode);
+  const aeratorPhase = isAerator ? resolvePhase(product) : undefined;
 
   // Extract original components data, falling back to static product catalog
   const staticFallback = getProductBySlug(product.slug);
@@ -186,14 +195,42 @@ export default function ProductDetailView({
       <main className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 pt-6">
         {/* Breadcrumb Navigation */}
         <nav
-          aria-label="Breadcrumb"
-          className="flex flex-wrap items-center gap-2 text-xs sm:text-sm font-semibold text-[#5B6880] mb-6"
+          aria-label="Breadcrumbs"
+          className="mb-6"
         >
-          <Link href="/" className="hover:text-[#0B1A33]">Home</Link>
-          <span>/</span>
-          <Link href={categoryHref} className="hover:text-[#0B1A33]">{categoryTitle}</Link>
-          <span>/</span>
-          <span className="text-[#0B1A33] font-bold truncate max-w-xs sm:max-w-md">{product.name}</span>
+          <ol className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#5B6880] list-none p-0 m-0">
+            <li className="inline-flex items-center gap-1.5">
+              <Link href="/" className="hover:text-[#0B1A33]">Home</Link>
+            </li>
+            <li className="inline-flex items-center gap-1.5">
+              <span aria-hidden="true">/</span>
+              <Link href={isAerator ? '/aerators' : categoryHref} className="hover:text-[#0B1A33]">
+                {isAerator ? 'Aerators' : categoryTitle}
+              </Link>
+            </li>
+            {isAerator && aeratorBrandSlug && (
+              <li className="inline-flex items-center gap-1.5">
+                <span aria-hidden="true">/</span>
+                <Link href={`/aerators/${aeratorBrandSlug}`} className="hover:text-[#0B1A33]">
+                  {AERATOR_BRAND_META[aeratorBrandSlug].name}
+                </Link>
+              </li>
+            )}
+            {isAerator && aeratorBrandSlug && aeratorHpSlug && (
+              <li className="inline-flex items-center gap-1.5">
+                <span aria-hidden="true">/</span>
+                <Link href={`/aerators/${aeratorBrandSlug}/${aeratorHpSlug}`} className="hover:text-[#0B1A33]">
+                  {aeratorHpLabel}
+                </Link>
+              </li>
+            )}
+            <li className="inline-flex items-center gap-1.5 min-w-0">
+              <span aria-hidden="true">/</span>
+              <span aria-current="page" className="text-[#0B1A33] font-bold truncate max-w-xs sm:max-w-md">
+                {modelNumber || product.name}
+              </span>
+            </li>
+          </ol>
         </nav>
 
         {/* 2-Column Product Detail Layout */}
@@ -299,7 +336,7 @@ export default function ProductDetailView({
           </div>
 
           {/* Right Column: Sticky Product Info */}
-          <div className="lg:col-span-6 flex flex-col gap-5 lg:sticky lg:top-24">
+          <div className="lg:col-span-6 min-w-0 flex flex-col gap-5 lg:sticky lg:top-24">
             {/* Meta Tags: Brand, Model & Stock */}
             <div className="flex flex-wrap items-center gap-2 text-xs font-extrabold">
               <span className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full uppercase tracking-wider text-xs sm:text-[13px] font-black shadow-2xs ${
@@ -356,6 +393,27 @@ export default function ProductDetailView({
                 />
                 {isOutOfStock ? 'Out of Stock' : isLimitedStock ? 'Limited Stock' : 'In Stock'}
               </span>
+
+              {aeratorHpLabel && (
+                <Link
+                  href={aeratorBrandSlug && aeratorHpSlug ? `/aerators/${aeratorBrandSlug}/${aeratorHpSlug}` : '/aerator-sets'}
+                  className="inline-flex items-center px-3 py-1 rounded-full bg-[#F1F5F9] text-[#0B1A33] border border-[#E2E8F0] hover:border-[#1450C8] transition-colors"
+                >
+                  {aeratorHpLabel}
+                </Link>
+              )}
+
+              {aeratorPhase && (
+                <span
+                  className={`inline-flex items-center px-3 py-1 rounded-full border ${
+                    aeratorPhase === 'Single Phase'
+                      ? 'bg-[#FEF3C7] text-[#92400E] border-[#FDE68A]'
+                      : 'bg-[#EEF2FF] text-[#3730A3] border-[#C7D2FE]'
+                  }`}
+                >
+                  {aeratorPhase}
+                </span>
+              )}
 
               {product.specifications?.hp && (
                 <span className="font-mono text-xs text-[#5B6880] px-2 py-0.5 rounded-md bg-[#EEF2F8]">
@@ -435,7 +493,7 @@ export default function ProductDetailView({
                             id: product.id,
                             slug: product.slug,
                             name: product.name,
-                            model: product.model || product.name,
+                            model: modelNumber || product.model || product.name,
                             price: product.salePrice,
                             salePrice: product.salePrice,
                             mrp: product.mrp,
@@ -618,7 +676,19 @@ export default function ProductDetailView({
                               const k = key.trim();
                               const lk = k.toLowerCase();
                               // Filter out internal metadata keys and components
-                              if (['features', 'images', 'brand', 'category', 'model', 'components'].includes(lk)) continue;
+                              if ([
+                                'features',
+                                'images',
+                                'brand',
+                                'category',
+                                'model',
+                                'components',
+                                'legacy_model',
+                                'legacy_slug',
+                                'hp_category',
+                                'publish_status',
+                                'phase',
+                              ].includes(lk)) continue;
 
                               // Canonical key identifier to remove duplicates like 'speed' vs 'speed ( rpm )'
                               const canonical = lk

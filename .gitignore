@@ -54,6 +54,7 @@ node_modules/
 scripts/update_vps_env.sh
 scripts/reset_db_orders.js
 scripts/watch_orders.js
+/scripts/backups/
 
 # Custom debug scripts and mock screenshots in root
 /*.png

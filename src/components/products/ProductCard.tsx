@@ -6,6 +6,12 @@ import Image from 'next/image';
 import { Product } from '@/data/products';
 import { useCart } from '@/context/CartContext';
 import { BRAND_CONFIG, resolveBrandMeta, formatPrice, getStockStatus } from '@/data/kt-ui';
+import {
+  formatAeratorCardTitle,
+  resolveLegacyModel,
+  resolveModelNumber,
+  resolvePhase,
+} from '@/lib/aerator-catalog';
 
 interface ProductCardProps {
   product: Product;
@@ -90,7 +96,6 @@ export default function ProductCard({
   const savings = Math.max(0, mrp - salePrice);
 
   const brandMeta = resolveBrandMeta(product.brand, product.name);
-  const brandKey = brandMeta.label.toLowerCase();
 
   const cat = (product.category || '').toLowerCase();
   const isAerator = cat === 'aerators' || cat === 'aerator-set' || cat === 'aerator-sets';
@@ -182,13 +187,15 @@ export default function ProductCard({
     href = `/long-arm/${product.slug}`;
   }
 
-  // Model Number Identification
-  const modelNumber =
-    product.specifications?.['Model number'] ||
-    product.specifications?.['Model Number'] ||
-    product.model ||
-    product.name?.match(/\(([^)]+)\)/)?.[1] ||
-    '';
+  // Model Number & Phase Identification
+  const modelNumber = resolveModelNumber(product);
+  const cardModelNumber = (modelNumber || '')
+    .replace(/^(?:AQL|SB)\s*-\s*/i, '')
+    .trim();
+  const aeratorPhase = isAerator ? resolvePhase(product) : undefined;
+  const displayTitle = isAerator
+    ? formatAeratorCardTitle(product.name, modelNumber, resolveLegacyModel(product))
+    : product.name;
 
   // Cart actions
   const handleAdd = (e: React.MouseEvent) => {
@@ -199,7 +206,7 @@ export default function ProductCard({
       id: product.id,
       slug: product.slug,
       name: product.name,
-      model: product.model || product.name,
+      model: modelNumber || product.model || product.name,
       price: salePrice,
       salePrice: salePrice,
       mrp: mrp,
@@ -310,24 +317,29 @@ export default function ProductCard({
 
       {/* Card Content */}
       <div className={`flex-1 flex flex-col ${compact ? 'p-2.5 gap-1.5' : 'p-2.5 sm:p-5 gap-1.5 sm:gap-3'}`}>
-        {/* Brand Capsule & Model Capsule Side by Side (ONLY for Aerator Sets) */}
+        {/* Phase Capsule & Card Model Number (ONLY for Aerator Sets) */}
         {isAerator && (
-          <div className="grid grid-cols-2 gap-2 w-full">
-            {/* Brand Capsule (without logo inside) */}
-            <div
-              className="flex items-center justify-center text-center rounded-xl font-black text-[10px] sm:text-xs py-1.5 px-1.5 border shadow-2xs min-w-0"
-              style={{
-                backgroundColor: brandMeta.bg,
-                color: brandMeta.fg,
-                borderColor: brandKey === 'aqualion' ? '#FFDFB0' : brandKey.includes('sea') ? '#C4D9FF' : '#E3E8F0',
-              }}
-            >
-              <span className="tracking-wider uppercase whitespace-nowrap overflow-hidden text-ellipsis">{brandMeta.label}</span>
-            </div>
+          <div className="flex flex-wrap items-stretch gap-1.5 w-full">
+            {/* Phase Capsule replacing brand text badge */}
+            {aeratorPhase && (
+              <div
+                data-testid="card-phase-badge"
+                className={`flex-1 min-w-fit flex items-center justify-center text-center rounded-xl font-black text-[10px] sm:text-xs py-1.5 px-2 border shadow-2xs whitespace-nowrap ${
+                  aeratorPhase === 'Single Phase'
+                    ? 'bg-[#FEF3C7] text-[#92400E] border-[#FDE68A]'
+                    : 'bg-[#EEF2FF] text-[#3730A3] border-[#C7D2FE]'
+                }`}
+              >
+                <span>{aeratorPhase}</span>
+              </div>
+            )}
 
-            {/* Model Capsule */}
-            <div className="flex items-center justify-center text-center rounded-xl text-[11px] sm:text-xs font-black bg-[#E8F1FF] text-[#0B1A33] border border-[#CDE0FF] py-1.5 px-2 truncate shadow-2xs">
-              <span className="truncate">{modelNumber || 'Standard'}</span>
+            {/* Model Capsule (without AQL - / SB - prefix, never truncated on mobile) */}
+            <div
+              data-testid="card-model-badge"
+              className="flex-1 min-w-fit flex items-center justify-center text-center rounded-xl text-[10px] sm:text-xs font-black bg-[#E8F1FF] text-[#0B1A33] border border-[#CDE0FF] py-1.5 px-2 shadow-2xs whitespace-nowrap"
+            >
+              <span>{cardModelNumber || 'Standard'}</span>
             </div>
           </div>
         )}
@@ -339,7 +351,7 @@ export default function ProductCard({
             compact ? 'text-xs' : 'text-xs sm:text-base'
           }`}
         >
-          {product.name}
+          {displayTitle}
         </Link>
 
         {/* Warranty Badge for Motors, Gearboxes, Spares & Long Arm */}

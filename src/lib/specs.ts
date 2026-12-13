@@ -2,6 +2,9 @@
 
 export const AERATOR_SPEC_ORDER = [
     'Brand',
+    'Model number',
+    'HP Category',
+    'Motor Phase',
     'Voltage',
     'Dom Type',
     'Warranty',

@@ -13,6 +13,10 @@ import ConfirmModal from '@/components/ui/ConfirmModal';
 import OrderDispatchCard from '@/components/admin/OrderDispatchCard';
 
 import { allProducts } from '@/data/products';
+import {
+    resolveCanonicalAeratorSlug,
+    resolveOrderItemDisplayName,
+} from '@/lib/aerator-catalog';
 
 const STATUS_COLORS: Record<string, string> = {
     pending: 'bg-yellow-100 text-yellow-800',
@@ -61,13 +65,15 @@ export default function OrderDetailPage() {
             // Fetch products for name mapping (Invoice PDF fix)
             const { data: productsData } = await supabase
                 .from('products')
-                .select('id, name, slug');
+                .select('id, name, slug, specifications');
 
             const productMap = new Map();
             if (productsData) {
                 productsData.forEach(p => {
                     productMap.set(p.id, p);
                     productMap.set(p.slug, p);
+                    const legacySlug = p.specifications?.legacy_slug;
+                    if (legacySlug) productMap.set(legacySlug, p);
                 });
             }
 
@@ -89,8 +95,15 @@ export default function OrderDetailPage() {
             } else {
                 if (data && data.order_items) {
                     data.order_items = data.order_items.map((item: any) => {
-                        const dbProd = productMap.get(item.product_id);
-                        const pName = dbProd?.name || item.product_name || item.product?.name || item.name || item.product_id;
+                        const dbProd =
+                            productMap.get(item.product_id) ||
+                            productMap.get(resolveCanonicalAeratorSlug(item.product_id || ''));
+                        const pName = resolveOrderItemDisplayName({
+                            productId: item.product_id,
+                            orderCreatedAt: data.created_at,
+                            liveProductName: dbProd?.name,
+                            storedProductName: item.product_name || item.product?.name || item.name,
+                        });
                         return {
                             ...item,
                             product_name: pName,

@@ -1,6 +1,13 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '@/lib/supabase';
 import { Product } from '@/data/products';
+import {
+    resolveCanonicalAeratorSlug,
+    resolveHpCategory,
+    resolveLegacyModel,
+    resolveModelNumber,
+    resolvePhase,
+} from '@/lib/aerator-catalog';
 
 function formatSupabaseError(error: any): string {
     if (!error) return 'Unknown error';
@@ -65,7 +72,9 @@ export function useLiveProducts(initialProducts: Product[], options?: { skipLoad
                     const combined = data.map(dbProduct => {
                         // Find matching static product for fallback badges, features, etc.
                         const staticMatch = initialProducts.find(p => 
+                            p.id === dbProduct.id ||
                             p.slug === dbProduct.slug || 
+                            p.legacySlug === dbProduct.slug ||
                             p.name === dbProduct.name || 
                             (p.model && (dbProduct.specifications?.['Model number'] === p.model || dbProduct.specifications?.model === p.model))
                         );
@@ -75,13 +84,28 @@ export function useLiveProducts(initialProducts: Product[], options?: { skipLoad
                             ? dbSpecs.features
                             : (Array.isArray(dbProduct.features) && dbProduct.features.length > 0 ? dbProduct.features : null);
 
+                        const baseLike = {
+                            name: dbProduct.name,
+                            brand: dbProduct.brand || dbSpecs.brand || dbSpecs.Brand || staticMatch?.brand || 'generic',
+                            category: dbSpecs.category || staticMatch?.category || dbProduct.category,
+                            model: dbSpecs.model || dbSpecs['Model number'] || dbSpecs.Model || staticMatch?.model,
+                            legacyModel: dbProduct.legacy_model || dbSpecs.legacy_model || staticMatch?.legacyModel,
+                            hpCategory: dbProduct.hp_category || dbSpecs.hp_category || staticMatch?.hpCategory,
+                            phase: dbProduct.phase || dbSpecs.phase || dbSpecs['Motor Phase'] || staticMatch?.phase,
+                            specifications: dbSpecs,
+                        };
+
                         return {
                             id: dbProduct.id,
                             slug: dbProduct.slug,
                             name: dbProduct.name,
-                            model: dbSpecs.model || dbSpecs['Model number'] || dbSpecs.Model || staticMatch?.model,
-                            brand: dbProduct.brand || dbSpecs.brand || dbSpecs.Brand || staticMatch?.brand || 'generic',
-                            category: dbSpecs.category || staticMatch?.category || dbProduct.category,
+                            model: resolveModelNumber(baseLike) || staticMatch?.model,
+                            legacyModel: resolveLegacyModel(baseLike) || staticMatch?.legacyModel,
+                            legacySlug: dbProduct.legacy_slug || dbSpecs.legacy_slug || staticMatch?.legacySlug,
+                            hpCategory: resolveHpCategory(baseLike) || staticMatch?.hpCategory,
+                            phase: resolvePhase(baseLike) || staticMatch?.phase,
+                            brand: baseLike.brand,
+                            category: baseLike.category,
                             mrp: dbProduct.mrp || dbProduct.price,
                             salePrice: dbProduct.price,
                             features: dbFeatures !== null ? dbFeatures : (staticMatch?.features || []),
@@ -137,8 +161,8 @@ export function useLiveProduct(staticProduct: Product | null | undefined, slugFa
     useEffect(() => {
         let isMounted = true;
         let targetSlug = staticProduct?.slug || slugFallback;
-        if (targetSlug === 'aqualion-2hp-4-paddle-pr20b') {
-            targetSlug = 'aqua-lion-2hp-4-paddle-wheel-aerator-set-pr-20-n-t';
+        if (targetSlug) {
+            targetSlug = resolveCanonicalAeratorSlug(targetSlug);
         }
         if (!targetSlug) {
             setLoading(false);
@@ -171,13 +195,28 @@ export function useLiveProduct(staticProduct: Product | null | undefined, slugFa
                         ? dbSpecs.features
                         : (Array.isArray(data.features) && data.features.length > 0 ? data.features : null);
 
+                    const baseLike = {
+                        name: data.name || staticProduct?.name,
+                        brand: data.brand || dbSpecs.brand || dbSpecs.Brand || staticProduct?.brand || 'generic',
+                        category: dbSpecs.category || staticProduct?.category || data.category,
+                        model: dbSpecs.model || dbSpecs['Model number'] || dbSpecs.Model || staticProduct?.model,
+                        legacyModel: data.legacy_model || dbSpecs.legacy_model || staticProduct?.legacyModel,
+                        hpCategory: data.hp_category || dbSpecs.hp_category || staticProduct?.hpCategory,
+                        phase: data.phase || dbSpecs.phase || dbSpecs['Motor Phase'] || staticProduct?.phase,
+                        specifications: dbSpecs,
+                    };
+
                     setProduct({
                         id: data.id,
                         slug: data.slug,
                         name: data.name || staticProduct?.name,
-                        model: dbSpecs.model || dbSpecs['Model number'] || dbSpecs.Model || staticProduct?.model,
-                        brand: data.brand || dbSpecs.brand || dbSpecs.Brand || staticProduct?.brand || 'generic',
-                        category: dbSpecs.category || staticProduct?.category || data.category,
+                        model: resolveModelNumber(baseLike) || staticProduct?.model,
+                        legacyModel: resolveLegacyModel(baseLike) || staticProduct?.legacyModel,
+                        legacySlug: data.legacy_slug || dbSpecs.legacy_slug || staticProduct?.legacySlug,
+                        hpCategory: resolveHpCategory(baseLike) || staticProduct?.hpCategory,
+                        phase: resolvePhase(baseLike) || staticProduct?.phase,
+                        brand: baseLike.brand,
+                        category: baseLike.category,
                         mrp: data.mrp || staticProduct?.mrp || data.price,
                         salePrice: data.price || staticProduct?.salePrice,
                         features: dbFeatures !== null ? dbFeatures : (staticProduct?.features || []),

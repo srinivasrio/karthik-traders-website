@@ -3,6 +3,7 @@
 import React from 'react';
 import { Page, Text, View, Document, StyleSheet, Image } from '@react-pdf/renderer';
 import { allProducts } from '@/data/products';
+import { resolveOrderItemDisplayName } from '@/lib/aerator-catalog';
 
 function numberToIndianWords(num: number): string {
     const a = ['', 'One ', 'Two ', 'Three ', 'Four ', 'Five ', 'Six ', 'Seven ', 'Eight ', 'Nine ', 'Ten ', 'Eleven ', 'Twelve ', 'Thirteen ', 'Fourteen ', 'Fifteen ', 'Sixteen ', 'Seventeen ', 'Eighteen ', 'Nineteen '];
@@ -483,8 +484,13 @@ export default function InvoicePDF({ order }: InvoiceProps) {
     // Compute out of stock items
     const outOfStockItems: Array<{ name: string; qty: number; reason?: string }> = [];
     items.forEach((item: any) => {
-        const productDetails = item.product || allProducts.find(p => p.id === item.product_id || p.slug === item.product_id);
-        const name = item.product_name || item.product?.name || item.name || productDetails?.name || item.product_id || 'Item';
+        const productDetails = item.product || allProducts.find(p => p.id === item.product_id || p.slug === item.product_id || p.legacySlug === item.product_id);
+        const name = resolveOrderItemDisplayName({
+            productId: item.product_id,
+            orderCreatedAt: order.created_at,
+            liveProductName: item.product?.name || productDetails?.name,
+            storedProductName: item.product_name || item.name,
+        });
         const isAvailable = item.is_available !== false;
         const fulfilledQty = item.fulfilled_quantity !== undefined && item.fulfilled_quantity !== null
             ? item.fulfilled_quantity
@@ -618,12 +624,17 @@ export default function InvoicePDF({ order }: InvoiceProps) {
 
                     {fulfilledItems.length > 0 ? (
                         fulfilledItems.map((item: any, idx: number) => {
-                            const productDetails = item.product || allProducts.find(p => p.id === item.product_id || p.slug === item.product_id);
+                            const productDetails = item.product || allProducts.find(p => p.id === item.product_id || p.slug === item.product_id || p.legacySlug === item.product_id);
                             const price = Number(item.price_at_purchase || 0);
                             const qty = Number(item.fulfilled_quantity !== undefined && item.fulfilled_quantity !== null ? item.fulfilled_quantity : item.quantity);
                             const rowAmount = price * qty;
                             const isEven = idx % 2 === 1;
-                            const displayName = item.product_name || item.product?.name || item.name || productDetails?.name || item.product_id || 'Aquaculture Equipment';
+                            const displayName = resolveOrderItemDisplayName({
+                                productId: item.product_id,
+                                orderCreatedAt: order.created_at,
+                                liveProductName: item.product?.name || productDetails?.name,
+                                storedProductName: item.product_name || item.name,
+                            });
 
                             return (
                                 <View key={idx} style={[styles.tableRow, isEven ? styles.tableRowEven : {}]}>

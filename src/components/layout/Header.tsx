@@ -7,8 +7,16 @@ import { useRouter, usePathname } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { useCart } from '@/context/CartContext';
 import { useLoyalty } from '@/context/LoyaltyContext';
-import { aeratorSets, motors, allGearboxes as gearboxes, allSpares as spares, longArmProducts } from '@/data/products';
+import { aeratorSets, motors, allGearboxes as gearboxes, allSpares as spares, longArmProducts, Product } from '@/data/products';
 import { CONTACT_INFO, formatPrice } from '@/data/kt-ui';
+import {
+  formatHpCategoryLabel,
+  matchesProductSearch,
+  resolveHpCategory,
+  resolveModelNumber,
+  resolvePhase,
+} from '@/lib/aerator-catalog';
+import { useLiveProducts } from '@/hooks/useLiveProducts';
 import HeaderLoyaltyBadge from '@/components/loyalty/HeaderLoyaltyBadge';
 
 export default function Header() {
@@ -86,22 +94,19 @@ export default function Header() {
     }
   }, [cartCount]);
 
-  // Combined product catalog for live search
-  const allProducts = [
+  // Combined product catalog for live search (DB source of truth with static fallback)
+  const staticAllProducts: Product[] = [
     ...aeratorSets,
     ...motors,
     ...gearboxes,
     ...spares,
     ...longArmProducts,
   ];
+  const { products: allProducts } = useLiveProducts(staticAllProducts, { skipLoading: true });
 
   const searchResults = searchQuery.trim()
     ? allProducts
-        .filter((p) =>
-          (p.name + ' ' + (p.brand || '') + ' ' + (p.category || ''))
-            .toLowerCase()
-            .includes(searchQuery.trim().toLowerCase())
-        )
+        .filter((p) => p.isActive !== false && matchesProductSearch(p, searchQuery))
         .slice(0, 8)
     : [];
 
@@ -641,7 +646,7 @@ export default function Header() {
                 { name: 'Compare Aerators', href: '/compare', badge: 'Compare' },
               ].map((item) => {
                 const isActive =
-                  (item.href === '/aerator-sets' && pathname.startsWith('/aerator-sets')) ||
+                  (item.href === '/aerator-sets' && (pathname.startsWith('/aerator-sets') || pathname.startsWith('/aerators'))) ||
                   (item.href === '/spares' && pathname.startsWith('/spares')) ||
                   (item.href === '/long-arm' && pathname.startsWith('/long-arm')) ||
                   (item.href === '/compare' && pathname === '/compare');
@@ -797,7 +802,7 @@ export default function Header() {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search aerators, motors, gearboxes, spares…"
+                placeholder="Search aerators, model numbers (e.g. SB - HV 14 W, HV 13 W), motors, spares…"
                 className="flex-1 bg-transparent border-0 outline-none text-[#0B1A33] text-base placeholder-gray-400 font-medium"
               />
               <button
@@ -834,7 +839,18 @@ export default function Header() {
                       </span>
                       <div className="flex-1 min-w-0">
                         <div className="font-bold text-sm text-[#0B1A33] truncate">{r.name}</div>
-                        <div className="text-xs text-gray-500 capitalize">{r.category} · {r.brand}</div>
+                        <div className="text-xs text-gray-500 flex flex-wrap items-center gap-1.5">
+                          <span className="capitalize">{r.brand}</span>
+                          {resolveModelNumber(r) && (
+                            <span className="font-bold text-[#1450C8]">· {resolveModelNumber(r)}</span>
+                          )}
+                          {formatHpCategoryLabel(resolveHpCategory(r)) && (
+                            <span>· {formatHpCategoryLabel(resolveHpCategory(r))}</span>
+                          )}
+                          {resolvePhase(r) && (
+                            <span>· {resolvePhase(r)}</span>
+                          )}
+                        </div>
                       </div>
                       <span className="font-extrabold text-sm text-[#0B1A33]">
                         {formatPrice(r.salePrice)}

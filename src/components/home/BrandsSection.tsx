@@ -38,7 +38,7 @@ const BRAND_BENEFITS: Record<'aqualion' | 'seaboss', BrandModalData> = {
     accentColor: '#8A4B00',
     numBadgeBg: 'bg-[#FEF3C7]',
     numBadgeText: 'text-[#92400E]',
-    href: '/aerator-sets?brand=aqualion',
+    href: '/aerators/aqualion',
     benefits: [
       {
         num: 1,
@@ -103,12 +103,12 @@ const BRAND_BENEFITS: Record<'aqualion' | 'seaboss', BrandModalData> = {
     accentColor: '#0369A1',
     numBadgeBg: 'bg-[#E0F2FE]',
     numBadgeText: 'text-[#0369A1]',
-    href: '/aerator-sets?brand=seaboss',
+    href: '/aerators/seaboss',
     benefits: [
       {
         num: 1,
         title: 'Budget-Friendly',
-        detail: 'Starts at ₹23,999.',
+        detail: 'High ROI value series.',
       },
       {
         num: 2,
@@ -235,7 +235,7 @@ export default function BrandsSection() {
               Why Aqua Lion?
             </button>
             <Link
-              href="/aerator-sets?brand=aqualion"
+              href="/aerators/aqualion"
               className="h-10 sm:h-11 px-2.5 sm:px-4 rounded-full bg-[#C4D9FF] text-[#0B1A33] inline-flex items-center justify-center font-extrabold text-xs sm:text-sm hover:bg-[#24365A] hover:text-white transition-colors text-center"
             >
               Shop Aqualion →
@@ -282,7 +282,7 @@ export default function BrandsSection() {
               Why Sea Boss?
             </button>
             <Link
-              href="/aerator-sets?brand=seaboss"
+              href="/aerators/seaboss"
               className="h-10 sm:h-11 px-2.5 sm:px-4 rounded-full bg-[#C4D9FF] text-[#0B1A33] inline-flex items-center justify-center font-extrabold text-xs sm:text-sm hover:bg-[#24365A] hover:text-white transition-colors text-center"
             >
               Shop Sea Boss →

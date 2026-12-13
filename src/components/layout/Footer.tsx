@@ -310,7 +310,7 @@ export default function Footer() {
               </span>
               <div className="flex items-center gap-2.5 flex-wrap">
                 <Link
-                  href="/aerator-sets?brand=aqualion"
+                  href="/aerators/aqualion"
                   title="Shop Aqualion Aerators"
                   className="h-12 px-3 py-1.5 rounded-2xl bg-white border border-[#FFDFB0] shadow-xs hover:shadow-md hover:border-[#E8A317] transition-all flex items-center gap-2.5 group cursor-pointer"
                 >
@@ -326,7 +326,7 @@ export default function Footer() {
                 </Link>
 
                 <Link
-                  href="/aerator-sets?brand=seaboss"
+                  href="/aerators/seaboss"
                   title="Shop Sea Boss Aerators"
                   className="h-12 px-3 py-1.5 rounded-2xl bg-white border border-[#C4D9FF] shadow-xs hover:shadow-md hover:border-[#1450C8] transition-all flex items-center gap-2.5 group cursor-pointer"
                 >

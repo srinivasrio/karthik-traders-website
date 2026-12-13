@@ -530,7 +530,7 @@ export default function AdminDeliveryPage() {
     const liveTestResult = useMemo(() => {
         const mockItems =
             testProductType === 'aerator'
-                ? [{ category: 'aerator-set', slug: 'seaboss-2hp-4-paddle-pr14b', name: 'Sea Boss 2HP 4-Paddle Aerator', quantity: testAeratorQty }]
+                ? [{ category: 'aerator-set', slug: 'seaboss-4hp-sb-pr-14-b', name: 'SEA BOSS 4HP Aerator (SB - PR 14 B)', quantity: testAeratorQty }]
                 : testProductType === 'motor'
                 ? [{ category: 'motor', slug: 'aqualion-2hp-energy-efficient-aerator-motor', name: 'Aqua Lion 2HP Motor', quantity: testAeratorQty }]
                 : testProductType === 'gearbox'
@@ -543,7 +543,7 @@ export default function AdminDeliveryPage() {
                 : testProductType === 'long-arm'
                 ? [{ category: 'long-arm-gearbox', slug: 'seaboss-long-arm-gearbox-heavy-duty', name: 'Sea Boss Long Arm Aerator', quantity: testAeratorQty }]
                 : [
-                      { category: 'aerator-set', slug: 'seaboss-2hp-4-paddle-pr14b', name: 'Sea Boss 2HP 4-Paddle Aerator', quantity: testAeratorQty },
+                      { category: 'aerator-set', slug: 'seaboss-4hp-sb-pr-14-b', name: 'SEA BOSS 4HP Aerator (SB - PR 14 B)', quantity: testAeratorQty },
                       { category: 'motor', slug: 'aqualion-2hp-energy-efficient-aerator-motor', name: 'Aqua Lion 2HP Motor', quantity: 1 },
                       { category: 'fan', slug: '4-paddle-fan', name: '4-Paddle Fan', quantity: 2 },
                   ];

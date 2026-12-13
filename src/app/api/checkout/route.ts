@@ -7,6 +7,7 @@ import {
     reservePoints,
 } from '@/lib/loyalty';
 import { resolveDeliveryRule, evaluateOrderFreeDelivery } from '@/lib/delivery-config';
+import { resolveCanonicalAeratorSlug, resolveModelNumber } from '@/lib/aerator-catalog';
 
 // Initialize Supabase Admin Client
 const supabaseAdmin = createClient(
@@ -161,18 +162,23 @@ export async function POST(request: Request) {
         // Query live database products to guarantee server-side price integrity against admin updates
         const { data: dbProducts } = await supabaseAdmin
             .from('products')
-            .select('id, slug, name, price, mrp, stock, is_active');
+            .select('id, slug, name, price, mrp, stock, is_active, specifications');
 
         // Format items for RPC with verified live prices
         const formattedItems = items.map((item: any) => {
+            const cId = String(item.id || '').toLowerCase().trim();
+            const cSlug = String(item.slug || '').toLowerCase().trim();
+            const cCanonical = resolveCanonicalAeratorSlug(cSlug).toLowerCase();
+
             const dbMatch = (dbProducts || []).find((p: any) => {
-                const cId = String(item.id || '').toLowerCase().trim();
-                const cSlug = String(item.slug || '').toLowerCase().trim();
                 const pId = String(p.id || '').toLowerCase().trim();
                 const pSlug = String(p.slug || '').toLowerCase().trim();
+                const pLegacySlug = String(p.specifications?.legacy_slug || '').toLowerCase().trim();
                 return (
                     (cId && pId && cId === pId) ||
                     (cSlug && pSlug && cSlug === pSlug) ||
+                    (cCanonical && pSlug && cCanonical === pSlug) ||
+                    (cSlug && pLegacySlug && cSlug === pLegacySlug) ||
                     (cId && pSlug && cId === pSlug) ||
                     (cSlug && pId && cSlug === pId)
                 );
@@ -180,11 +186,15 @@ export async function POST(request: Request) {
             const livePrice = dbMatch && typeof dbMatch.price === 'number'
                 ? Number(dbMatch.price)
                 : Number(item.salePrice || item.price || item.mrp || 0);
+            const liveName = dbMatch?.name || item.name;
+            const liveModel = dbMatch ? resolveModelNumber(dbMatch) : (item.model || '');
 
             return {
-                product_id: item.slug || item.id, // Use slug for DB mapping, fallback to ID
+                product_id: dbMatch?.slug || item.slug || item.id,
                 quantity: item.quantity,
-                price: livePrice
+                price: livePrice,
+                name: liveName,
+                model: liveModel,
             };
         });
 
@@ -345,8 +355,8 @@ export async function POST(request: Request) {
         }
 
         // 3. Send Telegram Notification
-        const itemsList = items.map((item: any) =>
-            `• ${item.name} x${item.quantity} - ₹${(item.salePrice || item.price).toLocaleString()}`
+        const itemsList = formattedItems.map((item: any) =>
+            `• ${item.name}${item.model ? ` [${item.model}]` : ''} x${item.quantity} - ₹${Number(item.price).toLocaleString()}`
         ).join('\n');
 
         let loyaltyText = '';

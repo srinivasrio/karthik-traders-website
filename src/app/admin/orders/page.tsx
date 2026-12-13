@@ -6,6 +6,10 @@ import { supabase } from '@/lib/supabase';
 import { CheckIcon, XMarkIcon, ChevronDownIcon, ChevronUpIcon } from '@heroicons/react/24/outline';
 import Link from 'next/link';
 import ConfirmModal from '@/components/ui/ConfirmModal';
+import {
+    resolveCanonicalAeratorSlug,
+    resolveOrderItemDisplayName,
+} from '@/lib/aerator-catalog';
 
 interface OrderItem {
     quantity: number;
@@ -100,13 +104,15 @@ export default function AdminOrdersPage() {
             // First fetch products for name mapping (Invoice PDF fix)
             const { data: productsData } = await supabase
                 .from('products')
-                .select('id, name, slug');
+                .select('id, name, slug, specifications');
 
             const productMap = new Map();
             if (productsData) {
                 productsData.forEach(p => {
                     productMap.set(p.id, p);
                     productMap.set(p.slug, p);
+                    const legacySlug = p.specifications?.legacy_slug;
+                    if (legacySlug) productMap.set(legacySlug, p);
                 });
             }
 
@@ -127,10 +133,20 @@ export default function AdminOrdersPage() {
 
             const mappedOrders = (data || []).map(order => ({
                 ...order,
-                order_items: order.order_items?.map((item: any) => ({
-                    ...item,
-                    product_name: productMap.get(item.product_id)?.name || item.product_id
-                })) || []
+                order_items: order.order_items?.map((item: any) => {
+                    const matched =
+                        productMap.get(item.product_id) ||
+                        productMap.get(resolveCanonicalAeratorSlug(item.product_id || ''));
+                    return {
+                        ...item,
+                        product_name: resolveOrderItemDisplayName({
+                            productId: item.product_id,
+                            orderCreatedAt: order.created_at,
+                            liveProductName: matched?.name,
+                            storedProductName: item.product_name,
+                        }),
+                    };
+                }) || []
             }));
 
             // @ts-ignore
@@ -442,10 +458,10 @@ export default function AdminOrdersPage() {
                                                             <div className="space-y-2">
                                                                 <p className="text-xs font-semibold text-slate-600 uppercase">Order Items:</p>
                                                                 {order.order_items?.map((item: any, idx) => {
-                                                                    const productDetails = allProducts.find(p => p.id === item.product_id || p.slug === item.product_id);
+                                                                    const productDetails = allProducts.find(p => p.id === item.product_id || p.slug === item.product_id || p.legacySlug === item.product_id);
                                                                     return (
                                                                         <div key={idx} className="flex justify-between text-sm">
-                                                                            <span>{productDetails?.name || item.product_name || item.product_id || 'Unknown Product'} × {item.quantity}</span>
+                                                                            <span>{item.product_name || productDetails?.name || item.product_id || 'Unknown Product'} × {item.quantity}</span>
                                                                             <span className="font-medium">₹{(item.price_at_purchase * item.quantity).toLocaleString()}</span>
                                                                         </div>
                                                                     );

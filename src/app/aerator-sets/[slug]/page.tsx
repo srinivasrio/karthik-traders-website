@@ -1,9 +1,11 @@
 'use client';
 
-import { use } from 'react';
+import { use, useEffect } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { aeratorSets, getProductBySlug } from '@/data/products';
 import { useLiveProduct, useLiveProducts } from '@/hooks/useLiveProducts';
+import { resolveCanonicalAeratorSlug } from '@/lib/aerator-catalog';
 import SimpleLoadingScreen from '@/components/ui/SimpleLoadingScreen';
 import ProductDetailView from '@/components/products/ProductDetailView';
 
@@ -13,8 +15,17 @@ interface ProductPageProps {
 
 export default function AeratorSetDetailPage({ params }: ProductPageProps) {
   const { slug } = use(params);
-  const initialProduct = getProductBySlug(slug);
-  const { product, loading } = useLiveProduct(initialProduct, slug);
+  const router = useRouter();
+  const canonicalSlug = resolveCanonicalAeratorSlug(slug);
+
+  useEffect(() => {
+    if (canonicalSlug && canonicalSlug !== slug) {
+      router.replace(`/aerator-sets/${canonicalSlug}`);
+    }
+  }, [canonicalSlug, slug, router]);
+
+  const initialProduct = getProductBySlug(canonicalSlug);
+  const { product, loading } = useLiveProduct(initialProduct, canonicalSlug);
   const { products: liveAerators } = useLiveProducts(aeratorSets, { skipLoading: true });
 
   if (loading) {

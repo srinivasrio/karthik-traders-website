@@ -6,6 +6,13 @@ import Image from 'next/image';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { aeratorSets, Product } from '@/data/products';
 import { useLiveProducts } from '@/hooks/useLiveProducts';
+import {
+  formatHpCategoryLabel,
+  resolveCanonicalAeratorSlug,
+  resolveHpCategory,
+  resolveModelNumber,
+  resolvePhase,
+} from '@/lib/aerator-catalog';
 import SimpleLoadingScreen from '@/components/ui/SimpleLoadingScreen';
 
 // ─── Spec Lookup Helper ────────────────────────────────────────────────
@@ -329,6 +336,7 @@ const COMPARE_FIELDS: CompareField[] = [
   // ── Identification ──
   { label: 'Brand', keys: ['Brand', 'brand'], icon: 'country', group: 'Overview' },
   { label: 'Model Number', keys: ['Model number', 'Model Number', 'model'], icon: 'model-number', group: 'Overview' },
+  { label: 'HP Category', keys: ['HP Category', 'hp_category'], icon: 'motor-power', group: 'Overview' },
 
   // ── Motor & Power ──
   { label: 'Motor Power', keys: ['Motor Power'], icon: 'motor-power', group: 'Motor & Power' },
@@ -769,22 +777,17 @@ function getBrandName(product: Product | null | undefined): string {
 // ─── Extract prominent aerator model number ─────────────────────────
 function getAeratorModelNumber(product: Product | null | undefined): string {
   if (!product) return '—';
-  const m =
-    product.specifications?.['Model number'] ||
-    product.specifications?.['Model Number'] ||
-    product.model ||
-    product.name?.match(/\(([^)]+)\)/)?.[1];
-  return (m || product.name || '—').trim();
+  return resolveModelNumber(product) || product.name || '—';
 }
 
 // ─── Subtitle helper matching user design ────────────────────────────
 function getAeratorSubtitle(product: Product): string {
   const brand = (product.brand || '').toLowerCase().includes('aqualion') ? 'AQUA LION' : 'SEA BOSS';
-  const hp = product.specifications?.['Motor Power'] || '2HP';
-  const paddles = product.specifications?.['No. of Paddle'] || '4';
+  const hpLabel = formatHpCategoryLabel(resolveHpCategory(product)) || 'Aerator';
+  const phase = resolvePhase(product);
   const frame = product.specifications?.['Frame & Rod Material'] || product.specifications?.['Frame Material'] || '';
   const ssGrade = frame.includes('304') ? 'SS 304' : 'SS 202';
-  return `${brand} ${hp} ${paddles} PADDLE WHEEL AERATOR SET ( ${ssGrade} )`;
+  return `${brand} ${hpLabel}${phase ? ` · ${phase}` : ''} (${ssGrade})`;
 }
 
 // ─── Price helper ────────────────────────────────────────────────────
@@ -971,7 +974,10 @@ function CompareContent() {
     const urlP2 = searchParams.get('p2');
 
     if (urlP1 || urlP2) {
-      setSlugs([urlP1 || '', urlP2 || '']);
+      setSlugs([
+        urlP1 ? resolveCanonicalAeratorSlug(urlP1) : '',
+        urlP2 ? resolveCanonicalAeratorSlug(urlP2) : '',
+      ]);
       return;
     }
 
@@ -980,7 +986,10 @@ function CompareContent() {
       if (stored) {
         const list: string[] = JSON.parse(stored);
         if (Array.isArray(list) && list.length >= 2) {
-          setSlugs([list[0] || '', list[1] || '']);
+          setSlugs([
+            list[0] ? resolveCanonicalAeratorSlug(list[0]) : '',
+            list[1] ? resolveCanonicalAeratorSlug(list[1]) : '',
+          ]);
           return;
         }
       }

@@ -71,10 +71,10 @@ export default function ProductDeliveryEstimator({
 
     return (
         <div
-            className={`rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-xs flex flex-col gap-3.5 ${className}`}
+            className={`w-full max-w-full min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-xs flex flex-col gap-3.5 ${className}`}
         >
             {/* Header */}
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2 text-slate-900 font-extrabold text-sm font-poppins">
                     <span className="p-1.5 rounded-lg bg-emerald-100 text-emerald-800">
                         <TruckIcon className="w-4 h-4" />
@@ -118,15 +118,15 @@ export default function ProductDeliveryEstimator({
             </div>
 
             {/* State Dropdown Selector for All States */}
-            <div className="flex items-center gap-2">
-                <label htmlFor="state-select" className="text-xs font-bold text-slate-600 whitespace-nowrap">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2 w-full min-w-0">
+                <label htmlFor="state-select" className="text-xs font-bold text-slate-600 shrink-0">
                     Select Your State:
                 </label>
                 <select
                     id="state-select"
                     value={selectedState}
                     onChange={(e) => setSelectedState(e.target.value)}
-                    className="flex-1 h-9 px-3 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold text-slate-800 outline-none focus:border-blue-600 focus:bg-white transition-colors cursor-pointer"
+                    className="w-full min-w-0 flex-1 h-9 px-3 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold text-slate-800 outline-none focus:border-blue-600 focus:bg-white transition-colors cursor-pointer truncate"
                 >
                     {INDIAN_STATES_LIST.map((st) => {
                         const isFreeState = (general.isFreeDeliveryEnabled ?? true) && isEligible && (st === 'Andhra Pradesh');

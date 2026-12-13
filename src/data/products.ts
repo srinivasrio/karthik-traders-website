@@ -1,6 +1,8 @@
 // Complete Product Catalog for Karthik Traders
 // Brands: Aqualion (Premium) & Sea Boss (Budget + Performance)
 
+import { resolveCanonicalAeratorSlug } from '@/lib/aerator-catalog';
+
 export type Brand = 'aqualion' | 'seaboss' | 'generic' | 'custom' | string;
 
 export type ProductCategory =
@@ -27,6 +29,10 @@ export interface Product {
   slug: string;
   name: string;
   model?: string;
+  legacyModel?: string;
+  legacySlug?: string;
+  hpCategory?: string;
+  phase?: 'Three Phase' | 'Single Phase' | string;
   brand: Brand;
   category: ProductCategory;
   mrp: number;
@@ -59,9 +65,13 @@ export const aeratorSets: Product[] = [
   // Aqualion Premium Sets
   {
     id: 'dbd03f32-ba0c-48a6-b33a-1f3435e4683d',
-    slug: 'aqua-lion-2hp-4-paddle-wheel-aerator-set-pr-20-n-t',
-    name: 'AQUA LION 2HP 4 PADDLE WHEEL AERATOR SET WITH ( SS 304 8 KG FRM \\ 7 KG IMP FLT  )',
-    model: 'PR 20 B',
+    slug: 'aqualion-4hp-aql-pr-14-bx',
+    legacySlug: 'aqua-lion-2hp-4-paddle-wheel-aerator-set-pr-20-n-t',
+    name: 'AQUA LION 4HP Aerator (AQL - PR 14 BX) | SS 304 8 Kg Frame / 7 Kg IMP Float',
+    model: 'AQL - PR 14 BX',
+    legacyModel: 'PR 20 B',
+    hpCategory: '4HP',
+    phase: 'Three Phase',
     badge: 'Best Selling',
     brand: 'aqualion',
     category: 'aerator-set',
@@ -86,15 +96,16 @@ export const aeratorSets: Product[] = [
       { item: 'WARRANTY', spec: '1  + 1  YEARS', quantity: '' },
     ],
     specifications: {
-      'Product Name': 'AQUA LION 2 HP 4 PADDLE WHEEL AERATOR SET',
+      'Product Name': 'AQUA LION 4HP Aerator (AQL - PR 14 BX)',
       'Type of Aerator': 'Surface Floating Paddle Wheel Aerator',
       'Usage / Application': 'Shrimp Farming, Fish Farming, Pond Aeration',
       'Brand': 'AQUA LION',
-      'Model number': 'PR 20 B',
+      'Model number': 'AQL - PR 14 BX',
+      'HP Category': '4HP Aerators',
       'Float & Dome Color': 'Ink Blue',
       'Motor Power': '2 HP  &  2.5 HP',
       'Motor Type': 'Heavy Duty ISO Motor',
-      'Motor Phase': '3 Phase',
+      'Motor Phase': 'Three Phase',
       'Voltage': '415 V',
       'Frequency': '50 – 60 Hz',
       'Gear Box Type': 'A3 Ultra Bevel ( 105 RPM )',
@@ -136,9 +147,13 @@ export const aeratorSets: Product[] = [
   },
   {
     id: '60c151a1-d012-4a48-bbf8-922c432d0bf7',
-    slug: 'aqualion-2hp-4-paddle-pr20nb',
-    name: 'AQUA LION 2HP 4 PADDLE WHEEL AERATOR SET WITH ( SS304  9 KG FRM \\ 7 KG IMP FLT )',
-    model: 'PR 20 ULT',
+    slug: 'aqualion-4hp-aql-pr-14-bx-ultra',
+    legacySlug: 'aqualion-2hp-4-paddle-pr20nb',
+    name: 'AQUA LION 4HP Aerator (AQL - PR 14 BX - ULTRA) | SS 304 9 Kg Frame / 7 Kg IMP Float',
+    model: 'AQL - PR 14 BX - ULTRA',
+    legacyModel: 'PR 20 ULT',
+    hpCategory: '4HP',
+    phase: 'Three Phase',
     badge: 'Premium',
     brand: 'aqualion',
     category: 'aerator-set',
@@ -163,15 +178,16 @@ export const aeratorSets: Product[] = [
       { item: 'WARRANTY', spec: '1 + 1 YEARS', quantity: '' },
     ],
     specifications: {
-      'Product Name': 'AQUA LION 2HP 4 PADDLE WHEEL AERATOR SET',
+      'Product Name': 'AQUA LION 4HP Aerator (AQL - PR 14 BX - ULTRA)',
       'Type of Aerator': 'Surface Floating Paddle Wheel Aerator',
       'Usage / Application': 'Shrimp Farming, Fish Farming, Pond Aeration',
       'Brand': 'AQUA LION',
-      'Model number': 'PR 20 ULT',
+      'Model number': 'AQL - PR 14 BX - ULTRA',
+      'HP Category': '4HP Aerators',
       'Float & Dome Color': 'Ink  Blue',
       'Motor Power': '2 HP  &  2.5 HP',
       'Motor Type': 'Heavy Duty Motor ( ISO CERTIFIED )',
-      'Motor Phase': '3 Phase',
+      'Motor Phase': 'Three Phase',
       'Voltage': '415 V',
       'Frequency': '50 – 60 Hz',
       'Gear Box Type': 'A3 Ultra Bevel  ( 105 - 120 RPM )',
@@ -211,14 +227,18 @@ export const aeratorSets: Product[] = [
 
   // Sea Boss Budget + Performance Sets
   {
-    id: 'seaboss-hv13w',
-    slug: 'seaboss-2hp-4-paddle-hv13w',
-    name: 'SEA BOSS 2HP 4 Paddle Wheel Aerator Set (HV-13-W)',
-    model: 'HV - 13- W',
+    id: '4a25a9b4-acf3-4e0b-a023-29852be6ca48',
+    slug: 'seaboss-4hp-sb-hv-14-w',
+    legacySlug: 'seaboss-2hp-4-paddle-hv13w',
+    name: 'SEA BOSS 4HP Aerator (SB - HV 14 W) | 6.2 Kg Float / SS 7.3 Kg Frame',
+    model: 'SB - HV 14 W',
+    legacyModel: 'HV 13 W',
+    hpCategory: '4HP',
+    phase: 'Three Phase',
     brand: 'seaboss',
     category: 'aerator-set',
-    mrp: 25000,
-    salePrice: 23999,
+    mrp: 32000,
+    salePrice: 28499,
     badge: 'Limited Stock',
     features: [
       'A2 WORM Gearbox',
@@ -239,15 +259,16 @@ export const aeratorSets: Product[] = [
       { item: 'WARRANTY', spec: '1 year warranty', quantity: '' },
     ],
     specifications: {
-      'Product Name': 'SEA BOSS 4 PADDLE WHEEL AERATOR SET',
+      'Product Name': 'SEA BOSS 4HP Aerator (SB - HV 14 W)',
       'Type of Aerator': 'Surface Floating paddle Aerator',
       'Usage / Application': 'Shrimp & Fish Farming Ponds Aeration',
       'Brand': 'SEA BOSS',
-      'Model number': 'HV 13 W',
+      'Model number': 'SB - HV 14 W',
+      'HP Category': '4HP Aerators',
       'Float & Dom Color': 'Blue',
       'Motor Power': '2HP',
       'Motor Type': 'Heavy Duty Motor',
-      'Motor Phase': '3 Phase',
+      'Motor Phase': 'Three Phase',
       'Voltage': '415 v',
       'Frequency': '50 Hz',
       'Gear Box Type': 'A2 WORM',
@@ -288,14 +309,18 @@ export const aeratorSets: Product[] = [
     stockStatus: 'in-stock'
   },
   {
-    id: 'seaboss-hv13b',
-    slug: 'seaboss-2hp-4-paddle-hv13b',
-    name: 'SEA BOSS 2HP 4 Paddle Wheel Aerator Set (HV-13-B)',
-    model: 'HV-13-B',
+    id: '7150a6b5-6a6a-43b8-b3a9-86b481e7f1de',
+    slug: 'seaboss-4hp-sb-hv-14-b',
+    legacySlug: 'seaboss-2hp-4-paddle-hv13b',
+    name: 'SEA BOSS 4HP Aerator (SB - HV 14 B) | 6.2 Kg Float / SS 7.3 Kg Frame',
+    model: 'SB - HV 14 B',
+    legacyModel: 'HV 13 B',
+    hpCategory: '4HP',
+    phase: 'Three Phase',
     brand: 'seaboss',
     category: 'aerator-set',
-    mrp: 26500,
-    salePrice: 25499,
+    mrp: 33000,
+    salePrice: 29499,
     badge: 'Limited Stock',
     features: [
       'Sea Boss Bevel Gearbox',
@@ -316,15 +341,16 @@ export const aeratorSets: Product[] = [
       { item: 'WARRANTY', spec: '1 year warranty', quantity: '' },
     ],
     specifications: {
-      'Product Name': 'SEA BOSS 2HP 4 PADDLE WHEEL AERATOR SET',
+      'Product Name': 'SEA BOSS 4HP Aerator (SB - HV 14 B)',
       'Type of Aerator': 'Surface Floating paddle Aerator',
       'Usage / Application': 'Shrimp & Fish Farming Ponds Aeration',
       'Brand': 'SEA BOSS',
-      'Model number': 'HV 13 B',
+      'Model number': 'SB - HV 14 B',
+      'HP Category': '4HP Aerators',
       'Float & Dom Color': 'Blue',
       'Motor Power': '2HP',
       'Motor Type': 'Heavy Duty Motor',
-      'Motor Phase': '3 Phase',
+      'Motor Phase': 'Three Phase',
       'Voltage': '415 v',
       'Frequency': '50 Hz',
       'Gear Box Type': 'A3 Bevel',
@@ -365,14 +391,18 @@ export const aeratorSets: Product[] = [
     stockStatus: 'in-stock'
   },
   {
-    id: 'seaboss-pr14w',
-    slug: 'seaboss-2hp-4-paddle-pr14w',
-    name: 'SEA BOSS 2HP 4 Paddle Wheel Aerator Set (PR-14-W)',
-    model: 'PR-14-W',
+    id: 'd83fc682-fcff-40ec-ace3-6b368887bf7e',
+    slug: 'seaboss-4hp-sb-pr-14-w',
+    legacySlug: 'seaboss-2hp-4-paddle-pr14w',
+    name: 'SEA BOSS 4HP Aerator (SB - PR 14 W) | SS 202 8 Kg Frame / 6.5 Kg Float',
+    model: 'SB - PR 14 W',
+    legacyModel: 'PR 14 W',
+    hpCategory: '4HP',
+    phase: 'Three Phase',
     brand: 'seaboss',
     category: 'aerator-set',
-    mrp: 26500,
-    salePrice: 24999,
+    mrp: 33500,
+    salePrice: 29999,
     features: [
       'A2 Worm Gearbox 105RPM',
       '6.5 kg Sea Boss floats',
@@ -392,15 +422,16 @@ export const aeratorSets: Product[] = [
       { item: 'WARRANTY', spec: '1 year warranty', quantity: '' },
     ],
     specifications: {
-      'Product Name': 'SEA BOSS 2HP 4 PADDLE WHEEL AERATOR SET',
+      'Product Name': 'SEA BOSS 4HP Aerator (SB - PR 14 W)',
       'Type of Aerator': 'Surface Floating paddle Aerator',
       'Usage / Application': 'Shrimp & Fish Farming Ponds Aeration',
       'Brand': 'SEA BOSS',
-      'Model number': 'PR 14 W',
+      'Model number': 'SB - PR 14 W',
+      'HP Category': '4HP Aerators',
       'Float & Dom Color': 'Dark Blue',
       'Motor Power': '2HP',
       'Motor Type': 'Heavy Duty Motor',
-      'Motor Phase': '3 Phase',
+      'Motor Phase': 'Three Phase',
       'Voltage': '415 v',
       'Frequency': '50 Hz',
       'Gear Box Type': 'A2 WORM',
@@ -441,14 +472,18 @@ export const aeratorSets: Product[] = [
     stockStatus: 'in-stock'
   },
   {
-    id: 'seaboss-pr14b',
-    slug: 'seaboss-2hp-4-paddle-pr14b',
-    name: 'SEA BOSS 2HP 4 Paddle Wheel Aerator Set (PR-14-B)',
-    model: 'PR-14-B',
+    id: '65826a19-b3e1-4273-9ed5-dc596bb5f1db',
+    slug: 'seaboss-4hp-sb-pr-14-b',
+    legacySlug: 'seaboss-2hp-4-paddle-pr14b',
+    name: 'SEA BOSS 4HP Aerator (SB - PR 14 B) | SS 202 8 Kg Frame / 6.5 Kg Float',
+    model: 'SB - PR 14 B',
+    legacyModel: 'PR 14 B',
+    hpCategory: '4HP',
+    phase: 'Three Phase',
     brand: 'seaboss',
     category: 'aerator-set',
-    mrp: 28000,
-    salePrice: 26499,
+    mrp: 34500,
+    salePrice: 30999,
     badge: 'Best Selling',
     features: [
       'Sea Boss Bevel Gearbox',
@@ -469,15 +504,16 @@ export const aeratorSets: Product[] = [
       { item: 'WARRANTY', spec: '1 year warranty', quantity: '' },
     ],
     specifications: {
-      'Product Name': 'SEA BOSS 2HP 4 PADDLE WHEEL AERATOR SET',
+      'Product Name': 'SEA BOSS 4HP Aerator (SB - PR 14 B)',
       'Type of Aerator': 'Surface Floating paddle Aerator',
       'Usage / Application': 'Shrimp & Fish Farming Ponds Aeration',
       'Brand': 'SEA BOSS',
-      'Model number': 'PR 14 B',
+      'Model number': 'SB - PR 14 B',
+      'HP Category': '4HP Aerators',
       'Float & Dom Color': 'Dark Blue',
       'Motor Power': '2HP',
       'Motor Type': 'Heavy Duty Motor',
-      'Motor Phase': '3 Phase',
+      'Motor Phase': 'Three Phase',
       'Voltage': '415 v',
       'Frequency': '50 Hz',
       'Gear Box Type': 'A3 Bevel',
@@ -518,14 +554,18 @@ export const aeratorSets: Product[] = [
     stockStatus: 'in-stock'
   },
   {
-    id: 'seaboss-pr14bss',
-    slug: 'seaboss-2hp-4-paddle-pr14bss',
-    name: 'SEA BOSS 2HP 4 Paddle Wheel Aerator Set SS 304 Frame (PR 14 BSS)',
-    model: 'PR 14 BSS',
+    id: '6479c83b-29dd-4827-baed-6cafbef609bd',
+    slug: 'seaboss-4hp-sb-pr-14-bx',
+    legacySlug: 'seaboss-2hp-4-paddle-pr14bss',
+    name: 'SEA BOSS 4HP Aerator (SB - PR 14 BX) | SS 304 8 Kg Frame / 6.5 Kg Float',
+    model: 'SB - PR 14 BX',
+    legacyModel: 'PR 14 BSS',
+    hpCategory: '4HP',
+    phase: 'Three Phase',
     brand: 'seaboss',
     category: 'aerator-set',
-    mrp: 29000,
-    salePrice: 27499,
+    mrp: 36000,
+    salePrice: 32999,
     features: [
       'Sea Boss Bevel Gearbox',
       'SS 304 frame and rods',
@@ -545,15 +585,16 @@ export const aeratorSets: Product[] = [
       { item: 'WARRANTY', spec: '1 year warranty', quantity: '' },
     ],
     specifications: {
-      'Product Name': 'SEA BOSS 2HP 4 PADDLE WHEEL AERATOR SET',
+      'Product Name': 'SEA BOSS 4HP Aerator (SB - PR 14 BX)',
       'Type of Aerator': 'Surface Floating paddle Aerator',
       'Usage / Application': 'Shrimp & Fish Farming Ponds Aeration',
       'Brand': 'SEA BOSS',
-      'Model number': 'PR 14 BSS',
+      'Model number': 'SB - PR 14 BX',
+      'HP Category': '4HP Aerators',
       'Float & Dom Color': 'Dark Blue',
       'Motor Power': '2HP',
       'Motor Type': 'Heavy Duty Motor',
-      'Motor Phase': '3 Phase',
+      'Motor Phase': 'Three Phase',
       'Voltage': '415 v',
       'Frequency': '50 Hz',
       'Gear Box Type': 'A3 Bevel',
@@ -1627,12 +1668,9 @@ export const allProducts: Product[] = [
 
 // Helper functions
 export function getProductBySlug(slug: string): Product | undefined {
-  const direct = allProducts.find(p => p.slug === slug);
+  const canonical = resolveCanonicalAeratorSlug(slug);
+  const direct = allProducts.find(p => p.slug === canonical || p.slug === slug || p.legacySlug === slug);
   if (direct) return direct;
-  // Legacy slug aliases
-  if (slug === 'aqualion-2hp-4-paddle-pr20b') {
-    return allProducts.find(p => p.slug === 'aqua-lion-2hp-4-paddle-wheel-aerator-set-pr-20-n-t');
-  }
   return undefined;
 }
 

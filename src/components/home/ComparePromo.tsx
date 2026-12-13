@@ -4,6 +4,7 @@ import { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { aeratorSets, formatPrice, Product } from '@/data/products';
 import { useLiveProducts } from '@/hooks/useLiveProducts';
+import { resolveModelNumber } from '@/lib/aerator-catalog';
 
 export default function ComparePromo() {
   const { products: liveAerators } = useLiveProducts(aeratorSets, { skipLoading: true });
@@ -14,22 +15,13 @@ export default function ComparePromo() {
     );
   }, [liveAerators]);
 
-  // Default to Aqualion 2HP 4-Paddle PR 20 B and Sea Boss 2HP 4-Paddle HV-13-B
-  const [slugA, setSlugA] = useState<string>('aqua-lion-2hp-4-paddle-wheel-aerator-set-pr-20-n-t');
-  const [slugB, setSlugB] = useState<string>('seaboss-2hp-4-paddle-hv13b');
+  // Default to Aqualion AQL - PR 14 BX and Sea Boss SB - HV 14 B
+  const [slugA, setSlugA] = useState<string>('aqualion-4hp-aql-pr-14-bx');
+  const [slugB, setSlugB] = useState<string>('seaboss-4hp-sb-hv-14-b');
   const [selectorSlot, setSelectorSlot] = useState<'A' | 'B' | null>(null);
   const [selectorBrand, setSelectorBrand] = useState<'all' | 'seaboss' | 'aqualion'>('all');
 
-  const getModelNumber = (product?: Product) => {
-    if (!product) return '';
-    return (
-      product.specifications?.['Model number'] ||
-      product.specifications?.['Model Number'] ||
-      product.model ||
-      product.name?.match(/\(([^)]+)\)/)?.[1] ||
-      ''
-    );
-  };
+  const getModelNumber = (product?: Product) => resolveModelNumber(product);
 
   const productA =
     aeratorList.find((p) => p.slug === slugA) ||

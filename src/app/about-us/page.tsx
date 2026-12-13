@@ -125,7 +125,7 @@ export default function AboutUsPage() {
               High-efficiency copper-wound motors, precision Bevel A3 gearboxes, and SS 304 CR frames. All Aqualion models come backed by a comprehensive 1 Year Warranty.
             </p>
             <Link
-              href="/aerator-sets?brand=aqualion"
+              href="/aerators/aqualion"
               className="mt-2 text-xs font-extrabold text-[#8A4B00] underline"
             >
               Shop Aqualion Aerators →
@@ -144,10 +144,10 @@ export default function AboutUsPage() {
               Sea Boss · High Performance
             </h3>
             <p className="text-sm text-[#084466] leading-relaxed font-medium">
-              Rugged 2HP 4-Paddle and 3HP 6-Paddle aerator configurations engineered for continuous 24/7 duty in deep ponds, backed by a 1 Year Full Replacement Warranty.
+              Rugged 2HP, 4HP, 6HP and 8HP aerator configurations engineered for continuous 24/7 duty in deep ponds, backed by a 1 Year Full Replacement Warranty.
             </p>
             <Link
-              href="/aerator-sets?brand=seaboss"
+              href="/aerators/seaboss"
               className="mt-2 text-xs font-extrabold text-[#0B5C86] underline"
             >
               Shop Sea Boss Aerators →

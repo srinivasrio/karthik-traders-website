@@ -6,9 +6,22 @@ import {
     longArmProducts,
     allSpares,
 } from '@/data/products'
+import { getLiveProductsAction } from '@/lib/products-server'
+import { AERATOR_BRAND_META, AeratorBrandSlug } from '@/lib/aerator-catalog'
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const baseUrl = 'https://karthiktraders.in'
+
+    const liveAerators = await getLiveProductsAction(aeratorSets);
+
+    // Brand and HP category routes (Hierarchy: Aerators -> Brand -> HP Category)
+    const brandHpRoutes: string[] = [];
+    (['seaboss', 'aqualion'] as AeratorBrandSlug[]).forEach((brandSlug) => {
+        brandHpRoutes.push(`/aerators/${brandSlug}`);
+        AERATOR_BRAND_META[brandSlug].hpCategories.forEach((hpSlug) => {
+            brandHpRoutes.push(`/aerators/${brandSlug}/${hpSlug}`);
+        });
+    });
 
     // Static, indexable routes (login/cart/etc. are noindex — kept out).
     const staticRoutes: MetadataRoute.Sitemap = [
@@ -16,7 +29,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
         '/about-us',
         '/contact',
         '/products',
+        '/aerators',
         '/aerator-sets',
+        ...brandHpRoutes,
         '/long-arm',
         '/spares',
         '/compare',
@@ -40,14 +55,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
         priority: 0.7,
     })
 
+    const activeAerators = liveAerators.filter((p) => p.isActive !== false);
+
     const productRoutes: MetadataRoute.Sitemap = [
         ...[...motors, ...allGearboxes].map(productRoute('/products')),
-        ...aeratorSets.map(productRoute('/aerator-sets')),
+        ...activeAerators.map(productRoute('/aerator-sets')),
         ...longArmProducts.map(productRoute('/long-arm')),
         ...allSpares.map(productRoute('/spares')),
     ]
 
-    // lastModified intentionally omitted: a real per-page modified date isn't
-    // tracked, and an identical build timestamp on every URL is a weak signal.
     return [...staticRoutes, ...productRoutes]
 }

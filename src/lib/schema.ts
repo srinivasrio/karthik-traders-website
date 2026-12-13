@@ -1,6 +1,12 @@
 // Schema.org JSON-LD builders. Single source of NAP = CONTACT_INFO (src/data/kt-ui.ts).
 import { CONTACT_INFO } from '@/data/kt-ui';
 import type { Product } from '@/data/products';
+import {
+  formatHpCategoryLabel,
+  resolveHpCategory,
+  resolveModelNumber,
+  resolvePhase,
+} from '@/lib/aerator-catalog';
 
 export const SITE_URL = 'https://karthiktraders.in';
 const BUSINESS_ID = `${SITE_URL}/#business`;
@@ -149,8 +155,17 @@ export function productJsonLd(
       },
     },
   };
+  const modelNum = resolveModelNumber(product) || product.model;
+  const hpLabel = formatHpCategoryLabel(resolveHpCategory(product));
+  const phase = resolvePhase(product);
+  const additionalProperties = [
+    hpLabel ? { '@type': 'PropertyValue', name: 'HP Category', value: hpLabel } : null,
+    phase ? { '@type': 'PropertyValue', name: 'Phase', value: phase } : null,
+  ].filter(Boolean);
+
   if (brandLabel) productNode.brand = { '@type': 'Brand', name: brandLabel };
-  if (product.model) productNode.mpn = product.model;
+  if (modelNum) productNode.mpn = modelNum;
+  if (additionalProperties.length > 0) productNode.additionalProperty = additionalProperties;
   if (img) productNode.image = [abs(img)];
 
   return {

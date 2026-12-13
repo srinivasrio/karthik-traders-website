@@ -2,6 +2,24 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  async redirects() {
+    const legacyAeratorRedirects: Array<[string, string]> = [
+      ['seaboss-2hp-4-paddle-hv13w', 'seaboss-4hp-sb-hv-14-w'],
+      ['seaboss-2hp-4-paddle-hv13b', 'seaboss-4hp-sb-hv-14-b'],
+      ['seaboss-2hp-4-paddle-pr14w', 'seaboss-4hp-sb-pr-14-w'],
+      ['seaboss-2hp-4-paddle-pr14b', 'seaboss-4hp-sb-pr-14-b'],
+      ['seaboss-2hp-4-paddle-pr14bss', 'seaboss-4hp-sb-pr-14-bx'],
+      ['aqua-lion-2hp-4-paddle-wheel-aerator-set-pr-20-n-t', 'aqualion-4hp-aql-pr-14-bx'],
+      ['aqualion-2hp-4-paddle-pr20b', 'aqualion-4hp-aql-pr-14-bx'],
+      ['aqualion-2hp-4-paddle-pr20nb', 'aqualion-4hp-aql-pr-14-bx-ultra'],
+    ];
+
+    return legacyAeratorRedirects.map(([oldSlug, newSlug]) => ({
+      source: `/aerator-sets/${oldSlug}`,
+      destination: `/aerator-sets/${newSlug}`,
+      permanent: true,
+    }));
+  },
   async headers() {
     return [
       {

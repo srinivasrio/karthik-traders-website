@@ -1,6 +1,8 @@
 import { createClient } from '@/lib/supabase-server';
 import CouponForm from './CouponForm';
-import { aeratorSets } from '@/data/products'; // Assuming static data is the source of truth for products
+import { aeratorSets } from '@/data/products';
+import { getLiveProductsAction } from '@/lib/products-server';
+import { resolveCanonicalAeratorSlug } from '@/lib/aerator-catalog';
 
 export const dynamic = 'force-dynamic';
 
@@ -45,6 +47,9 @@ export default async function CouponDetailPage({ params }: { params: Promise<{ i
         }
     }
 
+    const liveAerators = await getLiveProductsAction(aeratorSets);
+    const normalizedSelected = selectedProductIds.map((pid) => resolveCanonicalAeratorSlug(pid));
+
     return (
         <div className="max-w-4xl mx-auto space-y-6">
             <h1 className="text-2xl font-bold text-slate-800">
@@ -52,8 +57,8 @@ export default async function CouponDetailPage({ params }: { params: Promise<{ i
             </h1>
             <CouponForm
                 initialCoupon={coupon}
-                initialSelectedAerators={selectedProductIds}
-                allAerators={aeratorSets} // Reverted to Aerators only per user request
+                initialSelectedAerators={normalizedSelected}
+                allAerators={liveAerators}
             />
         </div>
     );

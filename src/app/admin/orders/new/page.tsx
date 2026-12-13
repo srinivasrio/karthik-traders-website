@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowLeftIcon, PlusIcon, TrashIcon, MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import OrderSuccessModal from '@/components/ui/OrderSuccessModal';
+import { matchesProductSearch } from '@/lib/aerator-catalog';
 
 interface Product {
     id: string;
@@ -15,6 +16,8 @@ interface Product {
     mrp: number;
     stock: number;
     category: string;
+    brand?: string;
+    specifications?: any;
 }
 
 interface OrderItem {
@@ -67,7 +70,8 @@ export default function NewOrderPage() {
     const fetchProducts = async () => {
         const { data, error } = await supabase
             .from('products')
-            .select('id, name, slug, price, mrp, stock, category')
+            .select('id, name, slug, price, mrp, stock, category, brand, specifications, is_active')
+            .eq('is_active', true)
             .order('name');
 
         if (error) {
@@ -138,10 +142,10 @@ export default function NewOrderPage() {
             filtered = filtered.filter(p => p.category === category);
         }
 
-        // Then filter by search query
+        // Then filter by search query (supports old & new model numbers)
         if (query) {
             filtered = filtered.filter(p =>
-                p.name.toLowerCase().includes(query) ||
+                matchesProductSearch(p, query) ||
                 p.slug.toLowerCase().includes(query)
             );
         }

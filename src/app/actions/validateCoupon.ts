@@ -2,6 +2,7 @@
 
 import { createClient } from '@/lib/supabase-server';
 import { allProducts } from '@/data/products';
+import { NEW_SLUG_TO_LEGACY_SLUGS, resolveCanonicalAeratorSlug } from '@/lib/aerator-catalog';
 
 export type CouponValidationResult = {
     isValid: boolean;
@@ -176,9 +177,14 @@ export async function validateCoupon(code: string, cartItems: CartItemIdentifier
             if (staticProduct) staticShortId = staticProduct.id;
         }
 
+        const legacySlugsForItem = effectiveSlug ? (NEW_SLUG_TO_LEGACY_SLUGS[effectiveSlug] || []) : [];
+        const canonicalSlug = effectiveSlug ? resolveCanonicalAeratorSlug(effectiveSlug) : '';
+
         const isMatch = isStorewide ||
             applicableIdentifiers.includes(item.uuid) ||
             applicableIdentifiers.includes(item.slug) ||
+            (canonicalSlug && applicableIdentifiers.includes(canonicalSlug)) ||
+            legacySlugsForItem.some(ls => applicableIdentifiers.includes(ls)) ||
             (item.shortId && applicableIdentifiers.includes(item.shortId)) ||
             (uuidSlug && applicableIdentifiers.includes(uuidSlug)) ||
             (staticShortId && applicableIdentifiers.includes(staticShortId));

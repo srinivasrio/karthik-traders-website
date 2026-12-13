@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
 import { supabase } from '@/lib/supabase';
+import { resolveCanonicalAeratorSlug, resolveModelNumber } from '@/lib/aerator-catalog';
 
 export type CartItem = {
     id: string;
@@ -62,15 +63,19 @@ export function updateCartWithLiveProducts(
     const updatedItems = prevItems.map((item) => {
         const cId = String(item.id || '').toLowerCase().trim();
         const cSlug = String(item.slug || '').toLowerCase().trim();
+        const cCanonicalSlug = resolveCanonicalAeratorSlug(cSlug).toLowerCase();
         const cName = String(item.name || '').toLowerCase().trim();
 
         const match = dbProducts.find((p) => {
             const dbId = String(p.id || '').toLowerCase().trim();
             const dbSlug = String(p.slug || '').toLowerCase().trim();
+            const dbLegacySlug = String(p.specifications?.legacy_slug || '').toLowerCase().trim();
             const dbName = String(p.name || '').toLowerCase().trim();
             return (
                 (cId && dbId && cId === dbId) ||
                 (cSlug && dbSlug && cSlug === dbSlug) ||
+                (cCanonicalSlug && dbSlug && cCanonicalSlug === dbSlug) ||
+                (cSlug && dbLegacySlug && cSlug === dbLegacySlug) ||
                 (cId && dbSlug && cId === dbSlug) ||
                 (cSlug && dbId && cSlug === dbId) ||
                 (cName && dbName && cName === dbName)
@@ -84,19 +89,30 @@ export function updateCartWithLiveProducts(
         const currentPrice = Number(item.salePrice ?? item.price ?? 0);
         const currentMrp = Number(item.mrp ?? 0);
         const liveStock = typeof match.stock === 'number' ? match.stock : item.stock;
+        const liveModel = resolveModelNumber(match) || item.model;
 
         const isPriceDifferent = !isNaN(livePrice) && livePrice > 0 && Math.abs(livePrice - currentPrice) > 0.01;
         const isMrpDifferent = !isNaN(liveMrp) && liveMrp > 0 && Math.abs(liveMrp - currentMrp) > 0.01;
         const isStockDifferent = match.stock !== undefined && item.stock !== match.stock;
+        const isMetaDifferent =
+            (match.name && match.name !== item.name) ||
+            (match.slug && match.slug !== item.slug) ||
+            (liveModel && liveModel !== item.model);
 
-        if (isPriceDifferent || isMrpDifferent || isStockDifferent) {
-            hasPriceChanges = true;
-            changedNames.push(item.name || match.name);
+        if (isPriceDifferent || isMrpDifferent || isStockDifferent || isMetaDifferent) {
+            if (isPriceDifferent || isMrpDifferent || isStockDifferent) {
+                hasPriceChanges = true;
+                changedNames.push(match.name || item.name);
+            }
             return {
                 ...item,
-                price: livePrice,
-                salePrice: livePrice,
-                mrp: liveMrp,
+                id: match.id || item.id,
+                slug: match.slug || item.slug,
+                name: match.name || item.name,
+                model: liveModel,
+                price: livePrice > 0 ? livePrice : currentPrice,
+                salePrice: livePrice > 0 ? livePrice : currentPrice,
+                mrp: liveMrp > 0 ? liveMrp : currentMrp,
                 stock: liveStock,
                 inStock: liveStock !== undefined ? liveStock > 0 : item.inStock,
             };
@@ -144,7 +160,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         try {
             const { data: dbProducts, error } = await supabase
                 .from('products')
-                .select('id, slug, name, price, mrp, stock, is_active');
+                .select('id, slug, name, price, mrp, stock, is_active, specifications');
             if (error || !dbProducts || dbProducts.length === 0) return;
 
             setCartItems((prev) => {
