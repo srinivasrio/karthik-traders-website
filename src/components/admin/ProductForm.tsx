@@ -382,10 +382,17 @@ export default function ProductForm({ mode, productId, returnUrl = '/admin/produ
 
         const autoFilledForFormKey = (key: string): string => {
             const lk = key.trim().toLowerCase();
-            if (lk === 'model number') return model.trim();
-            if (lk === 'hp category' && isAeratorSet && hpCategory) return `${hpCategory} Aerators`;
-            if (lk === 'motor phase' && isAeratorSet && phase) return phase;
-            return '';
+            if (lk === 'model number') return model.trim() || (isAeratorSet ? (AERATOR_SPEC_EXAMPLES[key] || '') : '');
+            if (lk === 'hp category' && isAeratorSet) {
+                return hpCategory ? `${hpCategory} Aerators` : (AERATOR_SPEC_EXAMPLES[key] || '');
+            }
+            if (lk === 'motor phase' && isAeratorSet) {
+                return phase || (AERATOR_SPEC_EXAMPLES[key] || '');
+            }
+            if (lk === 'product name' && isAeratorSet && name.trim()) {
+                return name.trim();
+            }
+            return isAeratorSet ? (AERATOR_SPEC_EXAMPLES[key] || '') : '';
         };
 
         // 1. Add template keys in the exact template order
