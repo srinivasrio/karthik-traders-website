@@ -520,15 +520,15 @@ function ProductsContent() {
                 ))}
             </div>
 
-            {/* HP Category, Phase & Publish Status Filters */}
+            {/* Paddle Category, Phase & Publish Status Filters */}
             <div className="mt-2 flex flex-wrap items-center gap-2">
                 <select
-                    aria-label="Filter by HP Category"
+                    aria-label="Filter by Paddle Category"
                     value={activeHp}
                     onChange={e => setActiveHp(e.target.value)}
                     className="px-2.5 py-1 text-[11px] font-medium border border-slate-300 rounded-lg bg-white text-slate-700"
                 >
-                    <option value="all">All HP Categories</option>
+                    <option value="all">All Paddle Categories</option>
                     {AERATOR_HP_CATEGORIES.map(hp => (
                         <option key={hp.value} value={hp.value}>{hp.label}</option>
                     ))}

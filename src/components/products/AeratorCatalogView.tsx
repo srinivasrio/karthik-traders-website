@@ -297,7 +297,7 @@ export default function AeratorCatalogView({
 
           {lockedHp && brandMeta && hpMeta && (
             <h1 className="text-xl sm:text-2xl font-extrabold text-[#0B1A33] font-poppins tracking-tight pb-2">
-              {brandMeta.name} {hpMeta.code}
+              {brandMeta.name} {hpMeta.paddleLabel}
             </h1>
           )}
           {lockedBrand && !lockedHp && brandMeta && (
@@ -335,10 +335,10 @@ export default function AeratorCatalogView({
             </span>
             <h3 className="text-xl sm:text-2xl font-extrabold text-[#0B1A33] font-poppins">
               {brandMeta ? `${brandMeta.name} ` : ''}
-              {hpMeta ? hpMeta.label : 'Models'} — Coming Soon
+              {hpMeta ? hpMeta.paddleLabel : 'Models'} — Coming Soon
             </h3>
             <p className="text-sm text-[#5B6880] max-w-lg leading-relaxed font-medium">
-              Specifications and pricing for this HP category are currently being finalized before publishing.
+              Specifications and pricing for this paddle category are currently being finalized before publishing.
               Contact Karthik on{' '}
               <a href={CONTACT_INFO.sales.tel} className="text-[#1450C8] font-bold">
                 {CONTACT_INFO.sales.phone}

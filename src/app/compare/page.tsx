@@ -336,7 +336,7 @@ const COMPARE_FIELDS: CompareField[] = [
   // ── Identification ──
   { label: 'Brand', keys: ['Brand', 'brand'], icon: 'country', group: 'Overview' },
   { label: 'Model Number', keys: ['Model number', 'Model Number', 'model'], icon: 'model-number', group: 'Overview' },
-  { label: 'HP Category', keys: ['HP Category', 'hp_category'], icon: 'motor-power', group: 'Overview' },
+  { label: 'Paddle Category', keys: ['HP Category', 'hp_category'], icon: 'motor-power', group: 'Overview' },
 
   // ── Motor & Power ──
   { label: 'Motor Power', keys: ['Motor Power'], icon: 'motor-power', group: 'Motor & Power' },

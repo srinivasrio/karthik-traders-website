@@ -844,12 +844,12 @@ export default function ProductForm({ mode, productId, returnUrl = '/admin/produ
                                     </select>
                                 </div>
 
-                                {/* Aerator HP Category, Phase & Legacy Model */}
+                                {/* Aerator Paddle Category, Phase & Legacy Model */}
                                 {isAeratorSet && (
                                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 p-3 rounded-xl bg-sky-50/70 border border-sky-200/80">
                                         <div>
                                             <label className="block text-xs font-semibold text-slate-700 mb-1">
-                                                HP Category <span className="text-red-400">*</span>
+                                                Paddle Category <span className="text-red-400">*</span>
                                             </label>
                                             <select
                                                 value={hpCategory}
@@ -859,6 +859,9 @@ export default function ProductForm({ mode, productId, returnUrl = '/admin/produ
                                                 {AERATOR_HP_CATEGORIES.map(hp => (
                                                     <option key={hp.value} value={hp.value}>{hp.label}</option>
                                                 ))}
+                                                {hpCategory === '10HP' && (
+                                                    <option value="10HP">10 Paddle</option>
+                                                )}
                                             </select>
                                         </div>
                                         <div>
@@ -1239,7 +1242,7 @@ export default function ProductForm({ mode, productId, returnUrl = '/admin/produ
                                     model={model}
                                     brand={brand === 'custom' ? customBrand : brand}
                                     category={category}
-                                    hpCategory={isAeratorSet ? `${hpCategory} Aerators` : undefined}
+                                    hpCategory={isAeratorSet ? AERATOR_HP_CATEGORIES.find(c => c.value === hpCategory)?.label : undefined}
                                     phase={isAeratorSet ? phase : undefined}
                                     mrp={mrp}
                                     sellingPrice={sellingPrice}

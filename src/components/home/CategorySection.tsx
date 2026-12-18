@@ -14,7 +14,7 @@ interface CategoryItem {
 const CATEGORIES: CategoryItem[] = [
   {
     title: 'Aerators',
-    sub: '2HP · 4HP · 6HP · 8HP · 10HP units',
+    sub: '2 · 4 · 6 · 8 Paddle units',
     href: '/aerators',
     img: '/assets/hero-aerator-card-t.png',
     bg: '#E8F9FF',

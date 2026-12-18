@@ -9,9 +9,9 @@ import { categoryJsonLd } from '@/lib/schema';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Aerators by Brand & HP Category | SEA BOSS & AQUA LION',
+  title: 'Aerators by Brand & Paddle Category | SEA BOSS & AQUA LION',
   description:
-    'Browse SEA BOSS and AQUA LION aquaculture aerators by motor HP category (2HP, 4HP, 6HP, 8HP, 10HP) in Three Phase and Single Phase models.',
+    'Browse SEA BOSS and AQUA LION aquaculture aerators by paddle category (2 Paddle, 4 Paddle, 6 Paddle, 8 Paddle) in Three Phase and Single Phase models.',
   alternates: { canonical: '/aerators' },
 };
 

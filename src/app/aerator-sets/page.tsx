@@ -12,8 +12,8 @@ import type { Metadata } from 'next';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-    title: 'Aerators — SEA BOSS & AQUA LION (2HP to 10HP)',
-    description: 'Complete aquaculture aerators for shrimp & fish farms — SEA BOSS (2HP to 8HP) and AQUA LION (2HP to 10HP) in Three Phase and Single Phase models. Buy online in India.',
+    title: 'Aerators — SEA BOSS & AQUA LION (2, 4, 6 & 8 Paddle)',
+    description: 'Complete aquaculture aerators for shrimp & fish farms — SEA BOSS and AQUA LION 2 Paddle, 4 Paddle, 6 Paddle and 8 Paddle models in Three Phase and Single Phase. Buy online in India.',
     alternates: { canonical: '/aerator-sets' },
 };
 
@@ -36,8 +36,8 @@ export default async function AeratorSetsPage() {
                     </h2>
                     <p className="text-sm sm:text-base text-[#5B6880] leading-relaxed max-w-3xl">
                         Every aerator unit arrives complete — motor, gearbox, floats, frame and impellers
-                        ready for the pond. Karthik Traders supplies AQUA LION (2HP, 4HP, 6HP, 8HP and 10HP
-                        categories) and SEA BOSS (2HP, 4HP, 6HP and 8HP categories) across Three Phase and
+                        ready for the pond. Karthik Traders supplies AQUA LION and SEA BOSS across 2 Paddle,
+                        4 Paddle, 6 Paddle and 8 Paddle categories in Three Phase and
                         Single Phase models, with SS 202 or SS 304 frames chosen for corrosion resistance in
                         brackish water. Sets ship with a GST invoice and warranty from our Nellore stock, with
                         delivery across coastal Andhra Pradesh, Telangana, Tamil Nadu and Odisha.
@@ -55,8 +55,8 @@ export default async function AeratorSetsPage() {
                         a: 'SS 304 stainless steel resists corrosion better and is the safer choice for brackish or coastal water where frames rust faster. SS 202 costs less and suits lower-salinity ponds.',
                     },
                     {
-                        q: 'Which HP categories and phases are available?',
-                        a: 'SEA BOSS offers 2HP, 4HP, 6HP and 8HP Aerators, while AQUA LION offers 2HP, 4HP, 6HP, 8HP and 10HP Aerators. Selected 4HP models (SB - PR 14 B - SP and AQL - PR 14 BX - SP) are available in Single Phase, and all other models are Three Phase.',
+                        q: 'Which paddle categories and phases are available?',
+                        a: 'SEA BOSS and AQUA LION aerators are available across 2 Paddle, 4 Paddle, 6 Paddle and 8 Paddle categories. Selected 4 Paddle models (SB - PR 14 B - SP and AQL - PR 14 BX - SP) are available in Single Phase, and all other models are Three Phase.',
                     },
                     {
                         q: 'Do aerators come with a warranty and invoice?',

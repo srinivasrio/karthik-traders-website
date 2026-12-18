@@ -25,8 +25,8 @@ export async function generateMetadata({
   if (!brandSlug) return { title: 'Brand Not Found' };
   const meta = AERATOR_BRAND_META[brandSlug];
   return {
-    title: `${meta.displayName} — 2HP to ${brandSlug === 'aqualion' ? '10HP' : '8HP'} Models`,
-    description: `${meta.tagline} Explore ${meta.name} aerators by HP category at Karthik Traders.`,
+    title: `${meta.displayName} — 2, 4, 6 & 8 Paddle Models`,
+    description: `${meta.tagline} Explore ${meta.name} aerators by paddle category at Karthik Traders.`,
     alternates: { canonical: `/aerators/${brandSlug}` },
   };
 }

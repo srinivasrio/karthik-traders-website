@@ -144,7 +144,7 @@ export const REVIEWS_DATA = [
 export const UI_CATEGORIES = {
   'aerator-sets': {
     title: 'Aerators',
-    lede: 'Complete aquaculture aerators across 2HP, 4HP, 6HP, 8HP and 10HP categories in Three Phase and Single Phase models.',
+    lede: 'Complete aquaculture aerators across 2 Paddle, 4 Paddle, 6 Paddle and 8 Paddle categories in Three Phase and Single Phase models.',
     types: []
   },
   products: {

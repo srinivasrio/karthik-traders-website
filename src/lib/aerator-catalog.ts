@@ -10,6 +10,7 @@ export interface HpCategoryMeta {
   code: HpCategoryCode;
   slug: HpCategorySlug;
   label: string;
+  paddleLabel: string;
   order: number;
   image: string;
   description: string;
@@ -34,42 +35,47 @@ export const HP_CATEGORY_META: Record<HpCategorySlug, HpCategoryMeta> = {
   '2hp': {
     code: '2HP',
     slug: '2hp',
-    label: '2HP Aerators',
+    label: '2 Paddle',
+    paddleLabel: '2 Paddle',
     order: 2,
     image: '/images/categories/aerator_sets_cat.png',
-    description: 'Compact 2HP aerator models built for smaller & nursery aquaculture ponds.',
+    description: 'Compact 2 Paddle aerator models built for smaller & nursery aquaculture ponds.',
   },
   '4hp': {
     code: '4HP',
     slug: '4hp',
-    label: '4HP Aerators',
+    label: '4 Paddle',
+    paddleLabel: '4 Paddle',
     order: 4,
     image: '/images/categories/aerator-sets-1.png',
-    description: 'Core 4HP aerator range in Three Phase and Single Phase configurations.',
+    description: 'Core 4 Paddle aerator range in Three Phase and Single Phase configurations.',
   },
   '6hp': {
     code: '6HP',
     slug: '6hp',
-    label: '6HP Aerators',
+    label: '6 Paddle',
+    paddleLabel: '6 Paddle',
     order: 6,
     image: '/assets/hero-aerator-card-t.png',
-    description: 'Higher-capacity 6HP aerators for deeper ponds and stronger water circulation.',
+    description: 'Higher-capacity 6 Paddle aerators for deeper ponds and stronger water circulation.',
   },
   '8hp': {
     code: '8HP',
     slug: '8hp',
-    label: '8HP Aerators',
+    label: '8 Paddle',
+    paddleLabel: '8 Paddle',
     order: 8,
     image: '/assets/aerator-card-clean.png',
-    description: 'Heavy-duty 8HP aerators engineered for intensive commercial shrimp farming.',
+    description: 'Heavy-duty 8 Paddle aerators engineered for intensive commercial shrimp farming.',
   },
   '10hp': {
     code: '10HP',
     slug: '10hp',
-    label: '10HP Aerators',
+    label: '10 Paddle',
+    paddleLabel: '10 Paddle',
     order: 10,
     image: '/images/products/Aerator sets/Aqualion/AQUA LION 2HP 4 Paddle Wheel Aerator Set.png',
-    description: 'Maximum-output 10HP Aqua Lion aerator for large-acreage high-density ponds.',
+    description: 'Maximum-output 10 Paddle Aqua Lion aerator for large-acreage high-density ponds.',
   },
 };
 
@@ -114,11 +120,11 @@ export function normalizeBrandToSlug(brand?: string | null): AeratorBrandSlug | 
 export function normalizeHpSlug(hp?: string | null): HpCategorySlug | null {
   if (!hp) return null;
   const cleaned = hp.toLowerCase().replace(/[^a-z0-9]/g, '');
-  if (cleaned === '2hp' || cleaned === '2hpaerators' || cleaned === '2') return '2hp';
-  if (cleaned === '4hp' || cleaned === '4hpaerators' || cleaned === '4') return '4hp';
-  if (cleaned === '6hp' || cleaned === '6hpaerators' || cleaned === '6') return '6hp';
-  if (cleaned === '8hp' || cleaned === '8hpaerators' || cleaned === '8') return '8hp';
-  if (cleaned === '10hp' || cleaned === '10hpaerators' || cleaned === '10') return '10hp';
+  if (cleaned === '2hp' || cleaned === '2hpaerators' || cleaned === '2paddle' || cleaned === '2') return '2hp';
+  if (cleaned === '4hp' || cleaned === '4hpaerators' || cleaned === '4paddle' || cleaned === '4') return '4hp';
+  if (cleaned === '6hp' || cleaned === '6hpaerators' || cleaned === '6paddle' || cleaned === '6') return '6hp';
+  if (cleaned === '8hp' || cleaned === '8hpaerators' || cleaned === '8paddle' || cleaned === '8') return '8hp';
+  if (cleaned === '10hp' || cleaned === '10hpaerators' || cleaned === '10paddle' || cleaned === '10') return '10hp';
   return null;
 }
 
@@ -331,8 +337,10 @@ export function resolveHpCategory(product: AeratorSpecLike | null | undefined): 
 export function formatHpCategoryLabel(hp?: string | null): string {
   const slug = normalizeHpSlug(hp);
   if (!slug) return '';
-  return HP_CATEGORY_META[slug].label;
+  return HP_CATEGORY_META[slug].paddleLabel;
 }
+
+export const formatPaddleCategoryLabel = formatHpCategoryLabel;
 
 function escapeRegExp(str: string): string {
   return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

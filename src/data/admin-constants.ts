@@ -38,13 +38,14 @@ export const STOCK_STATUSES = [
   { value: 'out-of-stock', label: 'Out of Stock', color: 'text-red-600', bg: 'bg-red-50' },
 ] as const;
 
-export const AERATOR_HP_CATEGORIES = [
-  { value: '2HP', label: '2HP Aerators' },
-  { value: '4HP', label: '4HP Aerators' },
-  { value: '6HP', label: '6HP Aerators' },
-  { value: '8HP', label: '8HP Aerators' },
-  { value: '10HP', label: '10HP Aerators' },
+export const AERATOR_PADDLE_CATEGORIES = [
+  { value: '2HP', label: '2 Paddle' },
+  { value: '4HP', label: '4 Paddle' },
+  { value: '6HP', label: '6 Paddle' },
+  { value: '8HP', label: '8 Paddle' },
 ] as const;
+
+export const AERATOR_HP_CATEGORIES = AERATOR_PADDLE_CATEGORIES;
 
 export const AERATOR_PHASES = [
   { value: 'Three Phase', label: 'Three Phase' },
