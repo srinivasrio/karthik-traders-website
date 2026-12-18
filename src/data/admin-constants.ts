@@ -61,44 +61,100 @@ export const CATEGORY_FILTERS = [
   { id: 'long-arm', label: 'Long Arm', categories: ['long-arm', 'long-arm-gearbox', 'long-arm-spare'] },
 ];
 
+export const AERATOR_SPEC_KEYS: string[] = [
+  'Product Name',
+  'Model number',
+  'HP Category',
+  'Motor Phase',
+  'Motor Type',
+  'Motor Power (HP)',
+  'Power Rate',
+  'Voltage',
+  'Frequency',
+  'Power Source',
+  'Power Consumption',
+  'Gear Box Type',
+  'Gear Box RPM',
+  'Gear Box & Motor material',
+  'No. of Paddle',
+  'Fan Weight',
+  'Float Weight',
+  'Frame Weight',
+  'Total Set Weight',
+  'Dome Type',
+  'Float & Dome Color',
+  'Fan & Float Material',
+  'Frame & Rod Material',
+  'Type of Aerator',
+  'Treatment Technique',
+  'Automation Grade',
+  'Usage / Application',
+  'Water Depth Suitable',
+  'Pond Coverage',
+  'Visible Flow',
+  'Effective Flow / Circulation Range',
+  'Oxygen Generation (Real)',
+  'Maintenance',
+  'Installation Services Available',
+  'Country of Origin',
+];
+
+export const AERATOR_SPEC_LEGACY_KEY_ALIASES: Record<string, string[]> = {
+  'Dome Type': ['dom type'],
+  'Motor Power (HP)': ['motor power', 'motor power(hp)'],
+  'No. of Paddle': ['no of paddle'],
+  'Float & Dome Color': ['float and dom color', 'float & dome color'],
+  'Usage / Application': ['usage application'],
+  'Fan & Float Material': ['fan and float material'],
+  'Frame & Rod Material': ['frame and rod material'],
+  'Oxygen Generation (Real)': ['oxygen generation real', 'oxygen generation'],
+  'Gear Box & Motor material': ['gear box and motor material'],
+  'Effective Flow / Circulation Range': ['effective flow circulation range', 'circulation range'],
+  'Maintenance': ['maintenance'],
+};
+
+export const AERATOR_SPEC_EXAMPLES: Record<string, string> = {
+  'Product Name': 'SEA BOSS 2HP 4 PADDLE WHEEL AERATOR',
+  'Model number': 'SB - HV 14 W',
+  'HP Category': '4HP Aerators',
+  'Motor Phase': 'Three Phase',
+  'Motor Type': '2 HP HEAVY DUTY MOTOR',
+  'Motor Power (HP)': '2 HP',
+  'Power Rate': '2 / 1.5 Kw',
+  'Voltage': '415 V',
+  'Frequency': '50 Hz',
+  'Power Source': 'Electricity',
+  'Power Consumption': '2.0 – 2.2 Units / Hour',
+  'Gear Box Type': 'A2 Worm',
+  'Gear Box RPM': '105 RPM',
+  'Gear Box & Motor material': 'Cast Iron Body & Powder coated',
+  'No. of Paddle': '4',
+  'Fan Weight': '1.8-2 Kg',
+  'Float Weight': '6.2 Kg',
+  'Frame Weight': '7.3 Kg',
+  'Total Set Weight': '93 Kg (Approx)',
+  'Dome Type': 'HDPE (Side Grip Dome)',
+  'Float & Dome Color': 'Blue',
+  'Fan & Float Material': 'Virgin PP & Virgin HDPE + UV',
+  'Frame & Rod Material': 'Stainless steel 202',
+  'Type of Aerator': 'Surface Floating Paddle Wheel Aerator',
+  'Treatment Technique': 'Aeration system',
+  'Automation Grade': 'Automatic',
+  'Usage / Application': 'Shrimp Farming, Fish Farming, Pond Aeration',
+  'Water Depth Suitable': '3 – 5 Feet',
+  'Pond Coverage': '0.75 – 1 acre',
+  'Visible Flow': '25 – 27 meters',
+  'Effective Flow / Circulation Range': 'Upto 30 meters',
+  'Oxygen Generation (Real)': '2.5- 2.8 kg O₂ / Hour',
+  'Maintenance': 'High cost',
+  'Installation Services Available': 'No',
+  'Country of Origin': 'Made in India',
+};
+
 // Spec templates — pre-fill common spec keys based on category
 export const SPEC_TEMPLATES: Record<string, string[]> = {
-  'aerator-set': [
-    'Brand',
-    'HP Category',
-    'Voltage',
-    'Dom Type',
-    'Warranty',
-    'Frequency',
-    'Fan Weight',
-    'Motor Type',
-    'Motor Phase',
-    'Motor Power',
-    'maintenance',
-    'Float Weight',
-    'Frame Weight',
-    'Gear Box RPM',
-    'Power Source',
-    'Product Name',
-    'Visible Flow',
-    'No of Paddle',
-    'Pond Coverage',
-    'Frame thickness',
-    'Type of Aerator',
-    'Automation Grade',
-    'Total Set Weight',
-    'Float and Dom Color',
-    'Power Consumption',
-    'Treatment Technique',
-    'Usage Application',
-    'Fan and Float Material',
-    'Frame and Rod Material',
-    'Water Depth Suitable',
-    'Oxygen Generation Real',
-    'Gear Box and Motor material',
-    'Installation Services Available',
-    'Effective Flow Circulation Range'
-  ],
+  'aerator-set': AERATOR_SPEC_KEYS,
+  'aerators': AERATOR_SPEC_KEYS,
   'motor': [
     'Power (HP/KW)', 'Frame', 'Voltage', 'Speed', 'Insulation',
     'Motor Body', 'Efficiency', 'IP Rating', 'Phase', 'Frequency', 'Duty',
@@ -135,16 +191,18 @@ export const SPEC_TEMPLATES: Record<string, string[]> = {
   ],
 };
 
+export const AERATOR_FEATURE_TEMPLATE: string[] = [
+  'A2 WORM GEARBOX – Engineered for smooth, controlled power transmission with a consistent 105 RPM output, delivering reliable, low-noise performance and dependable operation for demanding aquaculture applications',
+  'Sea Boss Powerful 2HP Motor: Reliable power delivery engineered for consistent pond aeration performance.',
+  'Heavy-Duty SS 202 Frame: Robust 7.3 KG stainless steel construction designed for strength, stability, and durability',
+  'Efficient 4-Paddle Wheel System: Designed for effective water circulation and enhanced oxygen transfer in aquaculture ponds.',
+  'UV-Stabilized HDPE Floats Manufactured with UV additives to help protect against prolonged sunlight exposure, reduce material degradation, and support long-lasting durability in outdoor aquaculture environments.',
+];
+
 // Feature templates — pre-fill common marketing / key highlight bullet points
 export const FEATURE_TEMPLATES: Record<string, string[]> = {
-  'aerator-set': [
-    'Heavy-Duty Copper Wound Energy Efficient Motor (ISO Certified)',
-    'Precision Bevel / Worm Gearbox with High Torque Output (105 RPM)',
-    'UV-Stabilized Virgin HDPE Floats & High Impact Impeller Paddles',
-    'Corrosion-Resistant SS 304 / SS 202 Frame & Drive Shafts',
-    'High Oxygen Transfer Rate & Long-Distance Water Circulation',
-    'Comprehensive Warranty with Local Genuine Spares Support in Nellore'
-  ],
+  'aerator-set': AERATOR_FEATURE_TEMPLATE,
+  'aerators': AERATOR_FEATURE_TEMPLATE,
   'motor': [
     '100% Pure Copper Winding for Maximum Electrical Efficiency',
     'ISO 9001 Certified Industrial Continuous Duty Motor',
@@ -185,6 +243,29 @@ export const FEATURE_TEMPLATES: Record<string, string[]> = {
     'Direct Factory Fitment for Standard Indian & Imported Aerator Sets',
     'Corrosion Resistant Finish for Prolonged Pond Immersion'
   ]
+};
+
+export interface ComponentTemplateRow {
+  item: string;
+  spec: string;
+  quantity: string;
+}
+
+export const AERATOR_COMPONENT_TEMPLATE: ComponentTemplateRow[] = [
+  { item: 'MOTOR', spec: 'SEA BOSS 2HP 3 PHASE HEAVY DUTY', quantity: '1' },
+  { item: 'GEAR BOX', spec: 'SEA BOSS A2 WORM (105 RPM)', quantity: '1' },
+  { item: "FLOAT'S", spec: 'VIRGIN HDPE + UV (6.2 KG)', quantity: '3' },
+  { item: 'MOTOR COVER / DOME', spec: 'HDPE DOME', quantity: '1' },
+  { item: "MOULDING FAN'S", spec: "VIRGIN PPCP FAN'S", quantity: '4' },
+  { item: 'STAINLESS STEEL FRAME', spec: 'SS 202 (7.3 KG)', quantity: '1' },
+  { item: "STAINLESS-STEEL FAN ROD'S", spec: 'SS 202', quantity: '2' },
+  { item: 'KITBOX', spec: 'SS BOLT & NUTS & WASHERS, PVC JOINT RUBBERS, 28 & 25 GLANDS, NYLON ROLL BUSH STAND', quantity: '1' },
+  { item: 'WARRANTY', spec: '6 + 6 MONTHS', quantity: '' },
+];
+
+export const COMPONENT_TEMPLATES: Record<string, ComponentTemplateRow[]> = {
+  'aerator-set': AERATOR_COMPONENT_TEMPLATE,
+  'aerators': AERATOR_COMPONENT_TEMPLATE,
 };
 
 export type CategoryValue = typeof CATEGORIES[number]['value'];

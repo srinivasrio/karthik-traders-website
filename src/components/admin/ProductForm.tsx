@@ -11,7 +11,18 @@ import {
     ChevronUpIcon,
     SparklesIcon,
 } from '@heroicons/react/24/outline';
-import { CATEGORIES, BRANDS, SPEC_TEMPLATES, CATEGORY_GROUPS, FEATURE_TEMPLATES, AERATOR_HP_CATEGORIES, AERATOR_PHASES } from '@/data/admin-constants';
+import {
+    CATEGORIES,
+    BRANDS,
+    SPEC_TEMPLATES,
+    CATEGORY_GROUPS,
+    FEATURE_TEMPLATES,
+    COMPONENT_TEMPLATES,
+    AERATOR_SPEC_LEGACY_KEY_ALIASES,
+    AERATOR_SPEC_EXAMPLES,
+    AERATOR_HP_CATEGORIES,
+    AERATOR_PHASES,
+} from '@/data/admin-constants';
 import { resolveHpCategory, resolveLegacyModel, resolvePhase } from '@/lib/aerator-catalog';
 import ImageUploader from './ImageUploader';
 import ProductPreviewCard from './ProductPreviewCard';
@@ -265,7 +276,8 @@ export default function ProductForm({ mode, productId, returnUrl = '/admin/produ
                 setSellingPrice(data.price?.toString() || '');
                 setStock(data.stock?.toString() || '0');
                 const specsData = parseSpecifications(data.specifications);
-                setCategory(specsData.category || data.category || 'aerator-set');
+                const loadedCat = specsData.category || data.category || 'aerator-set';
+                setCategory(loadedCat === 'aerators' ? 'aerator-set' : loadedCat);
                 setWarranty(data.warranty || specsData.warranty || '');
                 setDescription(data.description || '');
                 setIsActive(data.is_active ?? true);
@@ -352,7 +364,8 @@ export default function ProductForm({ mode, productId, returnUrl = '/admin/produ
             return;
         }
 
-        const template = SPEC_TEMPLATES[category];
+        const templateKey = category === 'aerators' ? 'aerator-set' : category;
+        const template = SPEC_TEMPLATES[templateKey];
         if (!template) return;
 
         // Map existing specs by lowercased key to keep their values, ids, etc.
@@ -365,31 +378,51 @@ export default function ProductForm({ mode, productId, returnUrl = '/admin/produ
         });
 
         const finalizedSpecs: typeof specs = [];
-        const templateKeysAdded = new Set<string>();
+        const consumedExistingKeys = new Set<string>();
+
+        const autoFilledForFormKey = (key: string): string => {
+            const lk = key.trim().toLowerCase();
+            if (lk === 'model number') return model.trim();
+            if (lk === 'hp category' && isAeratorSet && hpCategory) return `${hpCategory} Aerators`;
+            if (lk === 'motor phase' && isAeratorSet && phase) return phase;
+            return '';
+        };
 
         // 1. Add template keys in the exact template order
         template.forEach(k => {
             const cleanKey = k.trim().toLowerCase();
-            const existingSpec = existingSpecsMap.get(cleanKey);
+            let existingSpec = existingSpecsMap.get(cleanKey);
+            let matchedKey = cleanKey;
+
+            if (!existingSpec && AERATOR_SPEC_LEGACY_KEY_ALIASES[k]) {
+                for (const alias of AERATOR_SPEC_LEGACY_KEY_ALIASES[k]) {
+                    const candidate = existingSpecsMap.get(alias);
+                    if (candidate) {
+                        existingSpec = { ...candidate, key: k };
+                        matchedKey = alias;
+                        break;
+                    }
+                }
+            }
 
             if (existingSpec) {
-                // Keep existing spec's key (original casing), value, and id
-                finalizedSpecs.push(existingSpec);
+                const filledValue = existingSpec.value.trim() ? existingSpec.value : autoFilledForFormKey(k);
+                finalizedSpecs.push({ ...existingSpec, value: filledValue });
+                consumedExistingKeys.add(matchedKey);
             } else {
-                // Generate a new blank spec row
                 finalizedSpecs.push({
                     id: Math.random().toString(36).substring(2, 9),
                     key: k,
-                    value: ''
+                    value: autoFilledForFormKey(k),
                 });
             }
-            templateKeysAdded.add(cleanKey);
+            consumedExistingKeys.add(cleanKey);
         });
 
         // 2. Append any non-template custom specs that the user had manually added
         specs.forEach(s => {
             const cleanKey = (s.key || '').trim().toLowerCase();
-            if (cleanKey && !templateKeysAdded.has(cleanKey)) {
+            if (cleanKey && !consumedExistingKeys.has(cleanKey)) {
                 finalizedSpecs.push(s);
             } else if (!cleanKey && s.value) {
                 // Keep empty keys that have values
@@ -398,6 +431,7 @@ export default function ProductForm({ mode, productId, returnUrl = '/admin/produ
         });
 
         setSpecs(finalizedSpecs);
+        setSections(prev => ({ ...prev, specs: true }));
     };
 
     // Spec handlers
@@ -429,11 +463,67 @@ export default function ProductForm({ mode, productId, returnUrl = '/admin/produ
         });
     };
     const loadFeatureTemplate = () => {
-        const template = FEATURE_TEMPLATES[category] || FEATURE_TEMPLATES['spares'] || [];
+        const templateKey = category === 'aerators' ? 'aerator-set' : category;
+        const template = FEATURE_TEMPLATES[templateKey] || FEATURE_TEMPLATES['spares'] || [];
         if (template.length > 0) {
             setFeatures([...template]);
             setSections(prev => ({ ...prev, features: true }));
         }
+    };
+
+    const normalizeComponentKey = (item: string) =>
+        item
+            .trim()
+            .toLowerCase()
+            .replace(/stanless/g, 'stainless')
+            .replace(/[^a-z0-9]+/g, '');
+
+    const loadComponentTemplate = () => {
+        const templateKey = category === 'aerators' ? 'aerator-set' : category;
+        const template = COMPONENT_TEMPLATES[templateKey];
+        if (!template || template.length === 0) return;
+
+        const existingMap = new Map<string, ComponentRow>();
+        components.forEach(c => {
+            const norm = normalizeComponentKey(c.item || '');
+            if (norm && !existingMap.has(norm)) {
+                existingMap.set(norm, c);
+            }
+        });
+
+        const consumedKeys = new Set<string>();
+        const merged: ComponentRow[] = template.map(t => {
+            const norm = normalizeComponentKey(t.item);
+            let existing = existingMap.get(norm);
+            let matchedKey = norm;
+
+            // Match minor singular/plural/punctuation differences (e.g. GEARBOX vs GEAR BOX, KIT BOX vs KITBOX)
+            if (!existing) {
+                for (const [k, row] of existingMap.entries()) {
+                    if (k === `${norm}s` || `${k}s` === norm || (norm.includes('fanrod') && k.includes('fanrod')) || (norm.includes('kitbox') && k.includes('kitbox'))) {
+                        existing = row;
+                        matchedKey = k;
+                        break;
+                    }
+                }
+            }
+
+            consumedKeys.add(matchedKey);
+            if (existing && (existing.spec.trim() || existing.quantity.trim())) {
+                return existing;
+            }
+            return { ...t };
+        });
+
+        components.forEach(c => {
+            const norm = normalizeComponentKey(c.item || '');
+            if (norm && !consumedKeys.has(norm) && (c.spec.trim() || c.quantity.trim() || c.item.trim())) {
+                merged.push(c);
+            }
+        });
+
+        setComponents(merged);
+        setSections(prev => ({ ...prev, components: true }));
     };
 
     // Component handlers
@@ -966,7 +1056,11 @@ export default function ProductForm({ mode, productId, returnUrl = '/admin/produ
                                         <textarea
                                             value={spec.value}
                                             onChange={e => updateSpec(spec.id, 'value', e.target.value)}
-                                            placeholder="Value (can be multiline)"
+                                            placeholder={
+                                                AERATOR_SPEC_EXAMPLES[spec.key]
+                                                    ? `e.g., ${AERATOR_SPEC_EXAMPLES[spec.key]}`
+                                                    : 'Value (can be multiline)'
+                                            }
                                             rows={Math.max(1, (spec.value || '').split('\n').length)}
                                             className="flex-1 px-3 py-1.5 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-aqua-500 focus:border-aqua-500 min-h-[32px] resize-none"
                                         />
@@ -1002,7 +1096,7 @@ export default function ProductForm({ mode, productId, returnUrl = '/admin/produ
                                     className="flex items-center gap-1 text-[10px] text-aqua-600 hover:text-aqua-700 font-medium bg-aqua-50 px-2 py-0.5 rounded border border-aqua-200"
                                 >
                                     <SparklesIcon className="h-3 w-3" />
-                                    Load Suggestions
+                                    Load Template
                                 </button>
                             }
                         >
@@ -1047,6 +1141,15 @@ export default function ProductForm({ mode, productId, returnUrl = '/admin/produ
                                 open={sections.components}
                                 onToggle={() => toggleSection('components')}
                                 badge={components.filter(c => c.item.trim()).length > 0 ? `${components.filter(c => c.item.trim()).length} parts` : undefined}
+                                action={
+                                    <button
+                                        type="button"
+                                        onClick={loadComponentTemplate}
+                                        className="text-[10px] text-aqua-600 hover:text-aqua-700 font-medium"
+                                    >
+                                        Load Template
+                                    </button>
+                                }
                             >
                                 <div className="space-y-2">
                                     {/* Header */}
@@ -1187,7 +1290,7 @@ function SectionCard({
                     )}
                 </div>
                 <div className="flex items-center gap-2">
-                    {action && open && (
+                    {action && (
                         <div onClick={e => e.stopPropagation()}>
                             {action}
                         </div>

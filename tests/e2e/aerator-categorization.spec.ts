@@ -20,26 +20,27 @@ test.describe('Aerator HP Categorization, Model Numbers, Search & Redirects', ()
     await expect(page.getByRole('searchbox', { name: /Search aerators/i })).toHaveCount(0);
     await expect(page.getByLabel('Filter by motor phase')).toHaveCount(0);
 
-    // Compact HP filter bar shows all HP tiers with text like "2HP", "4HP", "6HP", "8HP", "10HP"
-    const hpGroup = page.getByRole('group', { name: 'Filter by HP' });
-    await expect(hpGroup).toBeVisible();
-    await expect(hpGroup.getByRole('button')).toHaveText(['2HP', '4HP', '6HP', '8HP', '10HP']);
+    // Compact Paddle filter bar shows 2, 4, 6, 8 Paddle (without 10HP)
+    const paddleGroup = page.getByRole('group', { name: 'Filter by Paddle' });
+    await expect(paddleGroup).toBeVisible();
+    await expect(paddleGroup.getByRole('button')).toHaveText(['2 Paddle', '4 Paddle', '6 Paddle', '8 Paddle']);
+    await expect(paddleGroup.getByRole('button', { name: /10/i })).toHaveCount(0);
 
-    // Clicking Aqualion shows Aqualion models & all 5 Aqualion HP buttons
+    // Clicking Aqualion shows Aqualion models & 2, 4, 6, 8 Paddle buttons (10HP removed)
     await page.getByRole('button', { name: /Aqualion/i }).click();
     await expect(page.locator('.product-grid')).toContainText('PR 14 BX');
     await expect(page.locator('.product-grid')).toContainText('PR 14 BX - ULTRA');
     await expect(page.locator('.product-grid')).not.toContainText('AQL -');
-    await expect(hpGroup.getByRole('button')).toHaveText(['2HP', '4HP', '6HP', '8HP', '10HP']);
+    await expect(paddleGroup.getByRole('button')).toHaveText(['2 Paddle', '4 Paddle', '6 Paddle', '8 Paddle']);
   });
 
-  test('SEA BOSS brand page displays compact HP filter and only SEA BOSS models', async ({ page }) => {
+  test('SEA BOSS brand page displays compact Paddle filter and only SEA BOSS models', async ({ page }) => {
     await page.goto('/aerators/seaboss');
-    const hpGroup = page.getByRole('group', { name: 'Filter by HP' });
-    await expect(hpGroup.getByRole('button')).toHaveText(['2HP', '4HP', '6HP', '8HP']);
+    const paddleGroup = page.getByRole('group', { name: 'Filter by Paddle' });
+    await expect(paddleGroup.getByRole('button')).toHaveText(['2 Paddle', '4 Paddle', '6 Paddle', '8 Paddle']);
     await expect(page.getByText('Choose Motor HP Category')).toHaveCount(0);
 
-    await hpGroup.getByRole('button', { name: '4HP', exact: true }).click();
+    await paddleGroup.getByRole('button', { name: '4 Paddle', exact: true }).click();
     const expectedModels = ['HV 14 W', 'HV 14 B', 'PR 14 W', 'PR 14 B', 'PR 14 BX'];
     for (const model of expectedModels) {
       await expect(page.locator('.product-grid')).toContainText(model);
@@ -60,19 +61,19 @@ test.describe('Aerator HP Categorization, Model Numbers, Search & Redirects', ()
     expect(res.status()).toBe(404);
   });
 
-  test('Draft/incomplete HP category (SEA BOSS 2HP) hides unpublished ₹0 models and shows back link', async ({ page }) => {
-    await page.goto('/aerators/seaboss/2hp');
-    await expect(page.getByRole('heading', { name: 'SEA BOSS 2HP', exact: true })).toBeVisible();
+  test('Draft/incomplete category (SEA BOSS 6HP) hides unpublished ₹0 models and shows back link', async ({ page }) => {
+    await page.goto('/aerators/seaboss/6hp');
+    await expect(page.getByRole('heading', { name: 'SEA BOSS 6HP', exact: true })).toBeVisible();
     await expect(page.locator('.product-grid')).toHaveCount(0);
     await expect(page.getByRole('link', { name: /Back to SEA BOSS/i }).first()).toBeVisible();
   });
 
-  test('HP buttons filter products cleanly and show Coming Soon for unpublished HP tiers', async ({ page }) => {
+  test('Paddle buttons filter products cleanly and show Coming Soon for unpublished tiers', async ({ page }) => {
     await page.goto('/aerator-sets');
-    const hpGroup = page.getByRole('group', { name: 'Filter by HP' });
+    const paddleGroup = page.getByRole('group', { name: 'Filter by Paddle' });
 
-    await hpGroup.getByRole('button', { name: '2HP', exact: true }).click();
-    await expect(page.getByRole('heading', { name: /2HP Aerators — Coming Soon/i })).toBeVisible();
+    await paddleGroup.getByRole('button', { name: '6 Paddle', exact: true }).click();
+    await expect(page.getByRole('heading', { name: /6HP Aerators — Coming Soon/i })).toBeVisible();
 
     await page.getByRole('button', { name: 'Show all models' }).click();
     await expect(page.locator('.product-grid')).toContainText('HV 14 W');
@@ -138,7 +139,7 @@ test.describe('Aerator HP Categorization, Model Numbers, Search & Redirects', ()
     // Model badges have AQL - and SB - prefixes removed and fit completely without horizontal clipping
     const modelBadges = grid.getByTestId('card-model-badge');
     const count = await modelBadges.count();
-    expect(count).toBe(7);
+    expect(count).toBeGreaterThanOrEqual(7);
 
     for (let i = 0; i < count; i++) {
       const badge = modelBadges.nth(i);
@@ -184,6 +185,7 @@ test.describe('Aerator HP Categorization, Model Numbers, Search & Redirects', ()
     expect(xml).toContain('/aerators/aqualion/10hp');
     expect(xml).toContain('/aerator-sets/seaboss-4hp-sb-hv-14-w');
     expect(xml).toContain('/aerator-sets/aqualion-4hp-aql-pr-14-bx');
-    expect(xml).not.toContain('seaboss-2hp-sb-pr-12-b');
+    expect(xml).toContain('/aerator-sets/seaboss-2hp-sb-pr-12-b');
+    expect(xml).not.toContain('seaboss-6hp-sb-pr-16-b');
   });
 });

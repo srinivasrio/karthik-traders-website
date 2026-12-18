@@ -125,12 +125,26 @@ export default function AeratorCatalogView({
     updateUrlParam('hp', hp === 'all' ? null : hp);
   };
 
-  // Valid HP options for the current brand selection (ascending HP order)
-  const availableHpOptions = useMemo(() => {
-    if (effectiveBrand !== 'all') {
-      return getBrandHpCategories(effectiveBrand);
-    }
-    return Object.values(HP_CATEGORY_META).sort((a, b) => a.order - b.order);
+  // Valid Paddle options for filter bar (2, 4, 6, 8 Paddle — 10HP removed from filter buttons)
+  const availablePaddleOptions = useMemo(() => {
+    const base =
+      effectiveBrand !== 'all'
+        ? getBrandHpCategories(effectiveBrand)
+        : Object.values(HP_CATEGORY_META).sort((a, b) => a.order - b.order);
+
+    const paddleNames: Record<string, string> = {
+      '2hp': '2 Paddle',
+      '4hp': '4 Paddle',
+      '6hp': '6 Paddle',
+      '8hp': '8 Paddle',
+    };
+
+    return base
+      .filter((cat) => cat.slug !== '10hp')
+      .map((cat) => ({
+        ...cat,
+        paddleLabel: paddleNames[cat.slug] || `${cat.order} Paddle`,
+      }));
   }, [effectiveBrand]);
 
   // Base active aerator list
@@ -234,14 +248,14 @@ export default function AeratorCatalogView({
         ? 'bg-[#1450C8] text-white border-[#1450C8] shadow-xs'
         : 'bg-[#0B1A33] text-white border-[#0B1A33] shadow-xs';
 
-  const hpButtonsBar =
-    availableHpOptions.length > 0 ? (
+  const paddleButtonsBar =
+    availablePaddleOptions.length > 0 ? (
       <div
         role="group"
-        aria-label="Filter by HP"
+        aria-label="Filter by Paddle"
         className="flex flex-wrap items-center gap-1.5 w-full"
       >
-        {availableHpOptions.map((cat) => {
+        {availablePaddleOptions.map((cat) => {
           const isSelected = effectiveHp === cat.slug;
           return (
             <button
@@ -249,13 +263,13 @@ export default function AeratorCatalogView({
               type="button"
               aria-pressed={isSelected}
               onClick={() => handleHpSelect(effectiveHp === cat.slug ? 'all' : cat.slug)}
-              className={`h-8 px-3 rounded-lg text-xs font-bold tracking-tight border transition-all cursor-pointer flex-1 min-w-[52px] flex items-center justify-center ${
+              className={`h-8 px-2 sm:px-3 rounded-lg text-[11px] sm:text-xs font-bold tracking-tight border transition-all cursor-pointer flex-1 whitespace-nowrap flex items-center justify-center ${
                 isSelected
                   ? activeHpStyle
                   : 'bg-white text-[#3D4A63] border-[#E3E8F0] shadow-2xs hover:text-[#0B1A33]'
               }`}
             >
-              {cat.code}
+              {cat.paddleLabel}
             </button>
           );
         })}
@@ -292,13 +306,13 @@ export default function AeratorCatalogView({
         </div>
       </section>
 
-      {/* Brand Selector Sticky Bar with compact HP buttons directly underneath */}
+      {/* Brand Selector Sticky Bar with compact Paddle buttons directly underneath */}
       <BrandFilter
         selectedBrand={effectiveBrand}
         onSelectBrand={handleBrandSelect}
         showCustom={false}
         filterAction={<FilterDropdown sortBy={sortBy} onSortChange={setSortBy} />}
-        subFilter={hpButtonsBar}
+        subFilter={paddleButtonsBar}
       >
         <span className="text-xs sm:text-sm font-bold text-[#5B6880]">
           {sortedProducts.length} of {activeAerators.length} models
