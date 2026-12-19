@@ -4,6 +4,7 @@ export const AERATOR_SPEC_ORDER = [
     'Brand',
     'Product Name',
     'Model number',
+    'Paddle Category',
     'HP Category',
     'Motor Phase',
     'Motor Type',

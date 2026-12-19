@@ -672,6 +672,10 @@ export default function ProductDetailView({
                             const seenCanonical = new Map<string, string>();
                             const filteredEntries: [string, any][] = [];
 
+                            const hasPaddleCategory = Object.keys(product.specifications).some(
+                              (k) => k.trim().toLowerCase() === 'paddle category'
+                            );
+
                             for (const [key, val] of Object.entries(product.specifications)) {
                               const k = key.trim();
                               const lk = k.toLowerCase();
@@ -690,8 +694,11 @@ export default function ProductDetailView({
                                 'phase',
                               ].includes(lk)) continue;
 
+                              // Avoid showing legacy HP Category when Paddle Category is set
+                              if (lk === 'hp category' && hasPaddleCategory) continue;
+
                               // Canonical key identifier to remove duplicates like 'speed' vs 'speed ( rpm )'
-                              const canonical = lk
+                              const canonical = (lk === 'hp category' ? 'paddle category' : lk)
                                 .replace(/[\(\)\[\]]/g, '')
                                 .replace(/\b(rpm|amps|kw|hp|volts|hz)\b/gi, '')
                                 .replace(/\s+/g, ' ')
@@ -705,16 +712,28 @@ export default function ProductDetailView({
                             }
 
                             return filteredEntries.map(([key, val]) => {
-                              const displayVal = Array.isArray(val)
+                              const isLegacyHpKey = key.trim().toLowerCase() === 'hp category';
+                              const displayKey = isLegacyHpKey
+                                ? 'Paddle Category'
+                                : key.replace(/([A-Z])/g, ' $1');
+
+                              let displayVal = Array.isArray(val)
                                 ? val.map((v) => (typeof v === 'object' ? JSON.stringify(v) : String(v))).join(', ')
                                 : typeof val === 'object' && val !== null
                                   ? JSON.stringify(val)
                                   : String(val);
 
+                              if (isLegacyHpKey) {
+                                const hpMatch = displayVal.trim().match(/^(\d+)\s*hp(?:\s*aerators?)?$/i);
+                                if (hpMatch) {
+                                  displayVal = `${hpMatch[1]} Paddle Aerators`;
+                                }
+                              }
+
                               return (
                                 <div key={key} className="grid grid-cols-12 p-3 items-center hover:bg-[#F8FAFD]/50">
                                   <span className="col-span-5 sm:col-span-4 font-bold text-[#0B1A33] capitalize">
-                                    {key.replace(/([A-Z])/g, ' $1')}
+                                    {displayKey}
                                   </span>
                                   <span className="col-span-7 sm:col-span-8 font-mono text-[#3D4A63] text-xs sm:text-sm">
                                     {displayVal}

@@ -305,14 +305,27 @@ export default function ProductForm({ mode, productId, returnUrl = '/admin/produ
 
                 // Extract specs (filter out internal keys)
                 const internalKeys = ['brand', 'model', 'features', 'components', 'warranty', 'weight', 'category', 'legacy_model', 'legacy_slug', 'hp_category', 'phase', 'publish_status'];
+                const hasPaddleSpec = Object.keys(specsData).some(k => k.trim().toLowerCase() === 'paddle category');
                 const specRows: SpecRow[] = Object.entries(specsData)
                     .filter(([k]) => !internalKeys.includes(k.toLowerCase()))
+                    .filter(([k]) => !(k.trim().toLowerCase() === 'hp category' && hasPaddleSpec))
                     .filter(([, v]) => typeof v === 'string' || typeof v === 'number')
-                    .map(([k, v]) => ({
-                        id: Math.random().toString(36).substring(2, 9),
-                        key: k,
-                        value: String(v)
-                    }));
+                    .map(([k, v]) => {
+                        if (k.trim().toLowerCase() === 'hp category') {
+                            const rawVal = String(v).trim();
+                            const hpMatch = rawVal.match(/^(\d+)\s*hp(?:\s*aerators?)?$/i);
+                            return {
+                                id: Math.random().toString(36).substring(2, 9),
+                                key: 'Paddle Category',
+                                value: hpMatch ? `${hpMatch[1]} Paddle Aerators` : rawVal,
+                            };
+                        }
+                        return {
+                            id: Math.random().toString(36).substring(2, 9),
+                            key: k,
+                            value: String(v)
+                        };
+                    });
 
                 if (specRows.length > 0) {
                     setSpecs(specRows);
@@ -380,11 +393,16 @@ export default function ProductForm({ mode, productId, returnUrl = '/admin/produ
         const finalizedSpecs: typeof specs = [];
         const consumedExistingKeys = new Set<string>();
 
+        const formatPaddleSpecValue = (rawHp: string): string => {
+            const match = rawHp.trim().match(/^(\d+)\s*hp$/i);
+            return match ? `${match[1]} Paddle Aerators` : rawHp;
+        };
+
         const autoFilledForFormKey = (key: string): string => {
             const lk = key.trim().toLowerCase();
             if (lk === 'model number') return model.trim() || (isAeratorSet ? (AERATOR_SPEC_EXAMPLES[key] || '') : '');
-            if (lk === 'hp category' && isAeratorSet) {
-                return hpCategory ? `${hpCategory} Aerators` : (AERATOR_SPEC_EXAMPLES[key] || '');
+            if ((lk === 'paddle category' || lk === 'hp category') && isAeratorSet) {
+                return hpCategory ? formatPaddleSpecValue(hpCategory) : (AERATOR_SPEC_EXAMPLES['Paddle Category'] || '');
             }
             if (lk === 'motor phase' && isAeratorSet) {
                 return phase || (AERATOR_SPEC_EXAMPLES[key] || '');
@@ -566,7 +584,28 @@ export default function ProductForm({ mode, productId, returnUrl = '/admin/produ
         }
         if (category === 'aerator-set' || category === 'aerators') {
             result.hp_category = hpCategory;
-            result['HP Category'] = `${hpCategory} Aerators`;
+            const hasPaddleCategory = Object.keys(result).some(
+                k => k.trim().toLowerCase() === 'paddle category' && String(result[k] ?? '').trim() !== ''
+            );
+            if (!hasPaddleCategory && hpCategory) {
+                const existingLegacyHp = Object.entries(result).find(
+                    ([k, v]) => k.trim().toLowerCase() === 'hp category' && String(v ?? '').trim() !== ''
+                );
+                if (existingLegacyHp) {
+                    const legacyVal = String(existingLegacyHp[1]).trim();
+                    const hpMatch = legacyVal.match(/^(\d+)\s*hp(?:\s*aerators?)?$/i);
+                    result['Paddle Category'] = hpMatch ? `${hpMatch[1]} Paddle Aerators` : legacyVal;
+                } else {
+                    const hpMatch = hpCategory.trim().match(/^(\d+)\s*hp$/i);
+                    result['Paddle Category'] = hpMatch ? `${hpMatch[1]} Paddle Aerators` : hpCategory;
+                }
+            }
+            // Remove legacy HP Category spec key so Technical Specifications shows Paddle Category cleanly
+            Object.keys(result).forEach(k => {
+                if (k.trim().toLowerCase() === 'hp category') {
+                    delete result[k];
+                }
+            });
             result.phase = phase;
             result['Motor Phase'] = phase;
             result.publish_status = isActive ? 'published' : 'draft';

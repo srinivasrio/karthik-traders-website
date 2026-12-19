@@ -65,7 +65,7 @@ export const CATEGORY_FILTERS = [
 export const AERATOR_SPEC_KEYS: string[] = [
   'Product Name',
   'Model number',
-  'HP Category',
+  'Paddle Category',
   'Motor Phase',
   'Motor Type',
   'Motor Power (HP)',
@@ -101,6 +101,7 @@ export const AERATOR_SPEC_KEYS: string[] = [
 ];
 
 export const AERATOR_SPEC_LEGACY_KEY_ALIASES: Record<string, string[]> = {
+  'Paddle Category': ['hp category'],
   'Dome Type': ['dom type'],
   'Motor Power (HP)': ['motor power', 'motor power(hp)'],
   'No. of Paddle': ['no of paddle'],
@@ -117,7 +118,7 @@ export const AERATOR_SPEC_LEGACY_KEY_ALIASES: Record<string, string[]> = {
 export const AERATOR_SPEC_EXAMPLES: Record<string, string> = {
   'Product Name': 'SEA BOSS 2HP 4 PADDLE WHEEL AERATOR',
   'Model number': 'SB - HV 14 W',
-  'HP Category': '4HP Aerators',
+  'Paddle Category': '4 Paddle Aerators',
   'Motor Phase': 'Three Phase',
   'Motor Type': '2 HP HEAVY DUTY MOTOR',
   'Motor Power (HP)': '2 HP',
