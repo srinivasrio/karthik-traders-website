@@ -9,6 +9,7 @@ import { formatPrice } from '@/data/products';
 import { COUPONS_STORE } from '@/data/kt-ui';
 import LoyaltyRedemptionControl from '@/components/checkout/LoyaltyRedemptionControl';
 import DownloadInvoiceBtn from '@/components/invoice/DownloadInvoiceBtn';
+import { trackMetaEvent } from '@/lib/meta-pixel';
 import {
   resolveDeliveryRule,
   evaluateOrderFreeDelivery,
@@ -26,6 +27,7 @@ export default function CheckoutPage() {
 
   const [loading, setLoading] = useState(false);
   const isSubmittingRef = useRef(false);
+  const trackedCheckoutRef = useRef(false);
   const [session, setSession] = useState<any>(null);
   const [userName, setUserName] = useState('');
   const [userPhone, setUserPhone] = useState('');
@@ -119,6 +121,18 @@ export default function CheckoutPage() {
   const baseDiscountedSubtotal = finalPrice > 0 ? finalPrice : Math.max(0, subtotal - discountAmount);
   const currentTotal = Math.max(0, baseDiscountedSubtotal - loyaltyDiscount);
 
+  useEffect(() => {
+    if (trackedCheckoutRef.current || cartItems.length === 0) return;
+    trackedCheckoutRef.current = true;
+    trackMetaEvent('InitiateCheckout', {
+      content_ids: cartItems.map((item) => String(item.slug || item.id)),
+      content_type: 'product',
+      num_items: cartItems.reduce((sum, item) => sum + (item.quantity || 1), 0),
+      value: Number(currentTotal || 0),
+      currency: 'INR',
+    });
+  }, [cartItems, currentTotal]);
+
   const validate = () => {
     const err: Record<string, string> = {};
     if (!formData.fullName.trim()) err.fullName = 'Full name is required';
@@ -187,6 +201,14 @@ export default function CheckoutPage() {
 
       const orderId = String(data.orderId || `KT-${Date.now().toString().slice(-6)}`);
       setPlacedOrderId(orderId);
+      trackMetaEvent('Purchase', {
+        content_ids: cartItems.map((item) => String(item.slug || item.id)),
+        content_type: 'product',
+        num_items: cartItems.reduce((sum, item) => sum + (item.quantity || 1), 0),
+        value: Number(currentTotal || 0),
+        currency: 'INR',
+        order_id: orderId,
+      });
 
       // Cache placed order payload for immediate invoice generation
       setPlacedOrderData({

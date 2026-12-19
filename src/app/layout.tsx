@@ -11,6 +11,7 @@ import ScrollToTop from "@/components/ui/ScrollToTop";
 import SmartImagePreloader from "@/components/ui/SmartImagePreloader";
 import ReferralTracker from "@/components/referral/ReferralTracker";
 import JsonLd from "@/components/seo/JsonLd";
+import MetaPixel from "@/components/seo/MetaPixel";
 import { businessJsonLd } from "@/lib/schema";
 import { Suspense } from "react";
 
@@ -69,6 +70,9 @@ export const metadata: Metadata = {
   verification: {
     google: 'ourdRG4Re61ADfIkoXPSiq8DXVlDp3g8ZsnCc9ydu90',
   },
+  other: {
+    'facebook-domain-verification': '81kx70ibg7em87ulkf2cogqdueh3r0',
+  },
 };
 
 export const viewport: Viewport = {
@@ -104,6 +108,9 @@ export default function RootLayout({
       </head>
       <body className="antialiased min-h-screen bg-[#FBFBFB] text-[#0B1A33]" style={{ fontFamily: 'Manrope, system-ui, sans-serif' }} suppressHydrationWarning>
         <JsonLd data={businessJsonLd} />
+        <Suspense fallback={null}>
+          <MetaPixel />
+        </Suspense>
         <AuthProvider>
           <LoyaltyProvider>
             <CartProvider>

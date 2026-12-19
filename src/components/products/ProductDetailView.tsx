@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Product, formatPrice, calculateSavings, getProductBySlug } from '@/data/products';
@@ -18,6 +18,7 @@ import {
   resolveModelNumber,
   resolvePhase,
 } from '@/lib/aerator-catalog';
+import { trackMetaEvent } from '@/lib/meta-pixel';
 
 interface ProductDetailViewProps {
   product: Product;
@@ -89,6 +90,17 @@ export default function ProductDetailView({
   const aeratorHpSlug = aeratorHpCode ? normalizeHpSlug(aeratorHpCode) : null;
   const aeratorHpLabel = formatHpCategoryLabel(aeratorHpCode);
   const aeratorPhase = isAerator ? resolvePhase(product) : undefined;
+
+  useEffect(() => {
+    trackMetaEvent('ViewContent', {
+      content_ids: [String(product.slug || product.id)],
+      content_name: product.name,
+      content_type: 'product',
+      content_category: product.category,
+      value: Number(product.salePrice || product.mrp || 0),
+      currency: 'INR',
+    });
+  }, [product.id, product.slug, product.name, product.category, product.salePrice, product.mrp]);
 
   // Extract original components data, falling back to static product catalog
   const staticFallback = getProductBySlug(product.slug);

@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
 import { supabase } from '@/lib/supabase';
 import { resolveCanonicalAeratorSlug, resolveModelNumber } from '@/lib/aerator-catalog';
+import { trackMetaEvent } from '@/lib/meta-pixel';
 
 export type CartItem = {
     id: string;
@@ -303,6 +304,18 @@ export function CartProvider({ children }: { children: ReactNode }) {
             alert('This product is currently out of stock');
             return;
         }
+
+        const rawPrice = newItem.salePrice !== undefined ? newItem.salePrice : newItem.price;
+        const unitPrice = typeof rawPrice === 'string'
+            ? parseFloat(rawPrice.replace(/[^\d.]/g, '')) || 0
+            : Number(rawPrice) || 0;
+        trackMetaEvent('AddToCart', {
+            content_ids: [String(newItem.slug || newItem.id)],
+            content_name: String(newItem.name || newItem.model || ''),
+            content_type: 'product',
+            value: unitPrice,
+            currency: 'INR',
+        });
 
         setCartItems(prev => {
             const existingItemIndex = prev.findIndex(item => item.id === newItem.id);
